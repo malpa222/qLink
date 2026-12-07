@@ -7,6 +7,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"open-adr/src/decision"
 	"open-adr/src/markdown"
 	"open-adr/src/mcpserver"
 )
@@ -25,7 +26,7 @@ func main() {
 }
 
 func run(ctx context.Context, repo string) error {
-	reader, err := markdown.Open(repo)
+	reader, err := markdown.Open(repo, decision.Directory)
 	if err != nil {
 		return err
 	}

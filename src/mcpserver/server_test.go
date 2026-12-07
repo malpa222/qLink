@@ -30,7 +30,7 @@ func TestGetDecision(t *testing.T) {
 
 	write(filename, "# Use a queue\n")
 
-	reader, err := markdown.Open(repo)
+	reader, err := markdown.Open(repo, "docs/adr")
 	if err != nil {
 		t.Fatal(err)
 	}

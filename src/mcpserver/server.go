@@ -2,10 +2,14 @@ package mcpserver
 
 import (
 	"context"
+	"errors"
+	"fmt"
+	"io/fs"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"open-adr/src/decision"
+	"open-adr/src/markdown"
 )
 
 type getDecisionInput struct {
@@ -17,7 +21,7 @@ type getDecisionOutput struct {
 	Markdown string `json:"markdown"`
 }
 
-func New(reader decision.Reader) *mcp.Server {
+func New(reader *markdown.Reader) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    "open-adr",
 		Version: "0.1.0",
@@ -32,12 +36,24 @@ func New(reader decision.Reader) *mcp.Server {
 		_ *mcp.CallToolRequest,
 		input getDecisionInput,
 	) (*mcp.CallToolResult, getDecisionOutput, error) {
-		record, err := decision.GetDecision(reader, input.Path)
+		name, err := decision.ResolveReference(input.Path)
+		if err != nil {
+			return nil, getDecisionOutput{}, err
+		}
+
+		content, err := reader.ReadFile(name)
+		if err != nil {
+			if errors.Is(err, fs.ErrNotExist) {
+				err = errors.New("decision not found")
+			}
+
+			return nil, getDecisionOutput{}, fmt.Errorf("get decision %q: %w", input.Path, err)
+		}
 
 		return nil, getDecisionOutput{
-			Path:     record.Path,
-			Markdown: record.Markdown,
-		}, err
+			Path:     input.Path,
+			Markdown: content,
+		}, nil
 	})
 
 	return server

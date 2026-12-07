@@ -1,24 +1,19 @@
 package markdown
 
-import (
-	"errors"
-	"os"
-
-	"open-adr/src/decision"
-)
+import "os"
 
 type Reader struct {
 	root *os.Root
 }
 
-func Open(repo string) (*Reader, error) {
+func Open(repo, directory string) (*Reader, error) {
 	checkout, err := os.OpenRoot(repo)
 	if err != nil {
 		return nil, err
 	}
 	defer checkout.Close()
 
-	root, err := checkout.OpenRoot(decision.Directory)
+	root, err := checkout.OpenRoot(directory)
 	if err != nil {
 		return nil, err
 	}
@@ -30,11 +25,7 @@ func (r *Reader) Close() error {
 	return r.root.Close()
 }
 
-func (r *Reader) ReadDecision(name string) (string, error) {
+func (r *Reader) ReadFile(name string) (string, error) {
 	data, err := r.root.ReadFile(name)
-	if errors.Is(err, os.ErrNotExist) {
-		return "", errors.New("decision not found")
-	}
-
 	return string(data), err
 }
