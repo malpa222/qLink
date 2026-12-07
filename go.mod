@@ -2,7 +2,10 @@ module open-adr
 
 go 1.23.0
 
-require github.com/spf13/cobra v1.10.2
+require (
+	github.com/relatedb/relate/clients/go v1.5.0
+	github.com/spf13/cobra v1.10.2
+)
 
 require (
 	github.com/inconshreveable/mousetrap v1.1.0 // indirect
