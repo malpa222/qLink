@@ -6,7 +6,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"open-adr/internal/command/add"
-	"open-adr/internal/command/initialize"
 )
 
 const adrDir = "docs/adr"
@@ -24,6 +23,6 @@ func newRootCommand() *cobra.Command {
 		SilenceUsage: true,
 	}
 	root.CompletionOptions.DisableDefaultCmd = true
-	root.AddCommand(initialize.New(adrDir), add.New(adrDir))
+	root.AddCommand(add.New(adrDir))
 	return root
 }

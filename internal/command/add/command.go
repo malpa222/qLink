@@ -1,20 +1,18 @@
 package add
 
 import (
+	_ "embed"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
-	"regexp"
 	"strings"
-	"unicode"
 
 	"github.com/spf13/cobra"
-
-	"open-adr/internal/graph"
 )
 
-var slugSeparator = regexp.MustCompile(`[^\p{L}\p{N}\p{M}]+`)
+//go:embed template.md
+var template []byte
 
 func New(adrDir string) *cobra.Command {
 	return &cobra.Command{
@@ -22,30 +20,51 @@ func New(adrDir string) *cobra.Command {
 		Short: "Create a Markdown decision record and index it in the local Relate graph",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			title := strings.TrimSpace(args[0])
-			if strings.IndexFunc(title, func(r rune) bool { return unicode.IsLetter(r) || unicode.IsNumber(r) }) < 0 || strings.ContainsAny(title, "\r\n") {
-				return fmt.Errorf("title must be a single line with a letter or number")
-			}
-			slug := strings.Trim(slugSeparator.ReplaceAllString(strings.ToLower(title), "-"), "-")
-			filename := slug + ".md"
-			path := filepath.Join(adrDir, filename)
-			file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
-			if os.IsNotExist(err) {
-				return fmt.Errorf("initialize %s with open-adr init: %w", adrDir, err)
-			}
-			if err != nil {
-				return err
-			}
-			_, writeErr := fmt.Fprintf(file, "# %s\n\n## Status\n\nProposed\n\n## Context\n\n## Decision\n\n## Consequences\n", title)
-			recordErr := errors.Join(writeErr, file.Close())
-			if recordErr == nil {
-				recordErr = graph.Record(adrDir, filename, title)
-			}
-			if recordErr != nil {
-				return errors.Join(recordErr, os.Remove(path))
-			}
+			slug := slugify(args[0])
+			path, err := copyTemplate(slug, adrDir)
+
 			_, err = fmt.Fprintln(cmd.OutOrStdout(), path)
+
 			return err
 		},
 	}
+}
+
+func slugify(title string) string {
+	title = strings.TrimSpace(title)
+	title = strings.ToLower(title)
+	title = strings.ReplaceAll(title, " ", "-")
+
+	return title
+}
+
+func copyTemplate(slug string, dir string) (string, error) {
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return "", err
+	}
+
+	filename := slug + ".md"
+	path := filepath.Join(dir, filename)
+
+	_, err := os.Stat(path)
+	if err == nil {
+		return "", errors.New("This ADR already exists")
+	}
+
+	dest, err := os.Create(path)
+	if err != nil {
+		return "", err
+	}
+	defer dest.Close()
+
+	nBytes, err := dest.Write(template)
+	if err != nil {
+		return "", err
+	}
+
+	if nBytes == 0 {
+		return path, errors.New("Error copying file. Check the path.")
+	}
+
+	return filename, nil
 }
