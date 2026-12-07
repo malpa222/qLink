@@ -8,7 +8,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"open-adr/internal/markdown"
+	"open-adr/src/markdown"
 )
 
 func TestGetDecision(t *testing.T) {
