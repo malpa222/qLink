@@ -1,28 +1,35 @@
 package main
 
 import (
-	"os"
+	"context"
+	"flag"
+	"log"
 
-	"github.com/spf13/cobra"
+	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"open-adr/internal/command/add"
+	"open-adr/src/markdown"
+	"open-adr/src/mcpserver"
 )
 
-const adrDir = "docs/adr"
-
 func main() {
-	if err := newRootCommand().Execute(); err != nil {
-		os.Exit(1)
+	repo := flag.String("repo", "", "path to the repository checkout")
+	flag.Parse()
+
+	if *repo == "" || flag.NArg() != 0 {
+		log.Fatal("usage: open-adr --repo <checkout>")
+	}
+
+	if err := run(context.Background(), *repo); err != nil {
+		log.Fatal(err)
 	}
 }
 
-func newRootCommand() *cobra.Command {
-	root := &cobra.Command{
-		Use:          "open-adr",
-		Short:        "Manage architecture decision records",
-		SilenceUsage: true,
+func run(ctx context.Context, repo string) error {
+	reader, err := markdown.Open(repo)
+	if err != nil {
+		return err
 	}
-	root.CompletionOptions.DisableDefaultCmd = true
-	root.AddCommand(add.New(adrDir))
-	return root
+	defer reader.Close()
+
+	return mcpserver.New(reader).Run(ctx, &mcp.StdioTransport{})
 }
