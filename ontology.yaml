@@ -1,0 +1,35 @@
+schema: https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json
+version: "1"
+id: open-adr
+description: Architecture decisions from one repository's docs/adr/ directory.
+nodes:
+  Decision:
+    label: Decision
+    description: One Markdown architecture decision record.
+    properties:
+      id:
+        type: STRING
+        key: true
+        description: Repo-relative Markdown path, such as docs/adr/some-id.md
+      title:
+        type: STRING
+        must_exist: true
+        description: Text of the record's top-level heading.
+      context:
+        type: STRING
+        must_exist: true
+        description: Markdown under Context explaining why a decision was needed.
+      decision:
+        type: STRING
+        must_exist: true
+        description: Markdown under Decision stating the choice made.
+      consequences:
+        type: STRING
+        must_exist: true
+        description: Markdown under Consequences describing the benefits, costs, and risks of the choice.
+relationships:
+  RELATED_TO:
+    type: RELATED_TO
+    from: {node: Decision}
+    to: {node: Decision}
+    description: A link in the source record's Related section points to the target record. A decision may link to zero or more other decisions.

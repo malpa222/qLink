@@ -19,3 +19,15 @@ o2ctl mcp mount open-adr -- /absolute/path/to/open-adr --repo /absolute/path/to/
 ```
 
 `get_decision` takes a known repo-relative Markdown path, such as `docs/adr/czesc-kuba.md`, and returns `path` and `markdown`. It reads the current file on each call and does not search for or modify decisions.
+
+## Decision ontology
+
+[`ontology.yaml`](ontology.yaml) defines the Relate graph for one checkout. Each ADR is a `Decision`: its repo-relative path is the ID and its first heading is the title. The `Context`, `Decision`, and `Consequences` sections are Markdown text properties. Between `Context` and `Decision`, use a `Related` section for Markdown links to other ADRs. Each link is an outgoing `RELATED_TO` edge; leave the section empty for a standalone decision.
+
+To try the ontology without creating a database or importing any records:
+
+```sh
+RELATE_PREVIEW=ontology relate query --database :memory: \
+  --param "ontology=$(cat ontology.yaml)" \
+  'CALL db.ontology.set($ontology); CALL db.ontology.apply()'
+```
