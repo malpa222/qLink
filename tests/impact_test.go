@@ -1,0 +1,56 @@
+package tests
+
+import (
+	"slices"
+	"testing"
+
+	"github.com/malpa222/open-adr/internal/add"
+	"github.com/malpa222/open-adr/internal/impact"
+	"github.com/malpa222/open-adr/internal/link"
+	"github.com/malpa222/open-adr/internal/record"
+)
+
+func TestImpactWithoutLinks(t *testing.T) {
+	_, isolated := registerTestADR(t)
+	for _, name := range []string{isolated.Name, "missing"} {
+		t.Run(name, func(t *testing.T) {
+			got, err := impact.Impact(name)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(got.Neighbors) != 0 {
+				t.Errorf("want no neighbors, got %+v", got.Neighbors)
+			}
+		})
+	}
+}
+
+func TestImpactPreservesDirectionAndReturnsOnlyDirectLinks(t *testing.T) {
+	_, current := registerTestADR(t)
+	older, err := add.Add(add.Input{Title: "Use plain text"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	newer, err := add.Add(add.Input{Title: "Publish decisions"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	incoming := impact.Neighbor{Source: newer.Name, Relationship: "DEPENDS_ON", Target: current.Name}
+	outgoing := impact.Neighbor{Source: current.Name, Relationship: "SUPERSEDES", Target: older.Name}
+	unrelated := impact.Neighbor{Source: newer.Name, Relationship: "CONFLICTS", Target: older.Name}
+	for _, edge := range []impact.Neighbor{incoming, outgoing, unrelated} {
+		_, err := link.Link(link.Input{Source: edge.Source, Type: record.RelationshipType(edge.Relationship), Target: edge.Target})
+		if err != nil {
+			t.Fatalf("link %+v: %v", edge, err)
+		}
+	}
+
+	got, err := impact.Impact(current.Name)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Neighbors) != 2 || !slices.Contains(got.Neighbors, incoming) || !slices.Contains(got.Neighbors, outgoing) {
+		t.Errorf("want only %+v and %+v, got %+v", incoming, outgoing, got.Neighbors)
+	}
+}

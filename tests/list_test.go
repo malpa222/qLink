@@ -1,0 +1,39 @@
+package tests
+
+import (
+	"reflect"
+	"testing"
+
+	"github.com/malpa222/open-adr/internal/graph"
+	"github.com/malpa222/open-adr/internal/list"
+	"github.com/malpa222/open-adr/internal/record"
+)
+
+func TestListByModificationTime(t *testing.T) {
+	_, first := registerTestADR(t)
+	second := record.NewRecord("Use Git", "", "", nil)
+	second.CreatedAt = first.CreatedAt - 1
+	second.ModifiedAt = first.ModifiedAt + 1
+	_, err := graph.Execute(`CREATE (:ADR {name: $name, created_at: $created, modified_at: $modified})`, &map[string]any{
+		"name":     second.Name,
+		"created":  second.CreatedAt,
+		"modified": second.ModifiedAt,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []record.Record{
+		{Name: second.Name, ModifiedAt: second.ModifiedAt, Tags: []string{}, Related: []record.Relationship{}},
+		{Name: first.Name, ModifiedAt: first.ModifiedAt, Tags: first.Tags, Related: []record.Relationship{}},
+	}
+	for _, limit := range []uint{0, 1, 3} {
+		got, err := list.List(list.Input{Limit: &limit})
+		if err != nil {
+			t.Fatal(err)
+		}
+		expected := want[:min(int(limit), len(want))]
+		if !reflect.DeepEqual(got.Records, expected) {
+			t.Errorf("limit %d: got %+v, want %+v", limit, got.Records, expected)
+		}
+	}
+}

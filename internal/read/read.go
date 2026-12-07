@@ -1,0 +1,59 @@
+package read
+
+import (
+	"github.com/malpa222/open-adr/internal/graph"
+	"github.com/malpa222/open-adr/internal/record"
+)
+
+type Input struct {
+	Name string `json:"name" jsonschema:"Exact ADR name returned by add or list"`
+}
+
+type Result struct {
+	Record *record.Record `json:"record"`
+}
+
+const query string = `MATCH (a:ADR {name: $name})
+	WITH a ORDER BY a.created_at DESC LIMIT 1
+	OPTIONAL MATCH (a)-[r]->(b:ADR)
+	RETURN a.name, a.created_at, a.modified_at, a.title, a.context, a.decision,
+ 		collect(CASE WHEN r IS NOT NULL
+   			THEN {type: type(r), target: b.name}
+      	END), a.tags`
+
+func Read(in Input) (Result, error) {
+	res, err := graph.Execute(query, &map[string]any{
+		"name": in.Name,
+	})
+	if err != nil {
+		return Result{}, err
+	}
+	if len(res.Rows) == 0 {
+		return Result{}, nil
+	}
+
+	row := res.Rows[0]
+
+	items := row[6].([]any)
+	related := make([]record.Relationship, len(items))
+	for i, item := range items {
+		rel := item.(map[string]any)
+		related[i] = record.NewRelationship(
+			record.RelationshipType(rel["type"].(string)),
+			rel["target"].(string),
+		)
+	}
+
+	adr := &record.Record{
+		Name:       row[0].(string),
+		CreatedAt:  row[1].(int64),
+		ModifiedAt: row[2].(int64),
+		Title:      row[3].(string),
+		Context:    row[4].(string),
+		Decision:   row[5].(string),
+		Related:    related,
+		Tags:       record.DecodeTags(row[7]),
+	}
+
+	return Result{Record: adr}, nil
+}

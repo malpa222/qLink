@@ -1,0 +1,104 @@
+package mcp
+
+import (
+	"context"
+	"errors"
+	"strings"
+
+	"github.com/malpa222/open-adr/internal/add"
+	"github.com/malpa222/open-adr/internal/impact"
+	"github.com/malpa222/open-adr/internal/link"
+	"github.com/malpa222/open-adr/internal/list"
+	"github.com/malpa222/open-adr/internal/read"
+	"github.com/malpa222/open-adr/internal/search"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+func Run(ctx context.Context) error {
+	return newServer().Run(ctx, &mcp.StdioTransport{})
+}
+
+func newServer() *mcp.Server {
+	server := mcp.NewServer(&mcp.Implementation{Name: "open-adr", Version: "v0.1.0"}, nil)
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "add",
+		Description: "Create an architecture decision record in docs/adr and return its name. The generated name must be unique.",
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in add.Input) (*mcp.CallToolResult, any, error) {
+		result, err := add.Add(in)
+
+		return nil, result, err
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "list",
+		Description: "List ADR names, tags and modification times, most recently modified first.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in list.Input) (*mcp.CallToolResult, any, error) {
+		result, err := list.List(in)
+
+		return nil, result.Records, err
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "read",
+		Description: "Read the architecture decision record with the exact name returned by add or list.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in read.Input) (*mcp.CallToolResult, any, error) {
+		if strings.TrimSpace(in.Name) == "" {
+			return nil, nil, errors.New("name must not be blank")
+		}
+
+		result, err := read.Read(in)
+		if err == nil && result.Record == nil {
+			return nil, nil, errors.New("ADR not found")
+		}
+
+		return nil, result.Record, err
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "link",
+		Description: "Link two existing ADRs by exact name, directed from source to target. Repeating the same link creates no duplicate.",
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in link.Input) (*mcp.CallToolResult, any, error) {
+		result, err := link.Link(in)
+
+		return nil, result, err
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "unlink",
+		Description: "Remove the directed link of the specified type from source to target without deleting either ADR. Returns an error if the link does not exist.",
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in link.Input) (*mcp.CallToolResult, any, error) {
+		result, err := link.Unlink(in)
+
+		return nil, result, err
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "impact",
+		Description: "List direct incoming and outgoing links for an exact ADR name, preserving each link's source, relationship and target. Returns an empty list for missing or unlinked ADRs.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in impact.In) (*mcp.CallToolResult, any, error) {
+		if strings.TrimSpace(in.Name) == "" {
+			return nil, nil, errors.New("name must not be blank")
+		}
+
+		result, err := impact.Impact(in.Name)
+
+		return nil, result.Neighbors, err
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "search",
+		Description: "Search ADR titles, contexts and decisions by phrase, optionally filtering by tags. Returns names ranked by score, then name.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+	}, func(_ context.Context, _ *mcp.CallToolRequest, in search.Input) (*mcp.CallToolResult, any, error) {
+		result, err := search.Search(in)
+
+		return nil, result.Hits, err
+	})
+
+	return server
+}
