@@ -8,6 +8,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	g "open-adr/src/graph"
 	m "open-adr/src/markdown"
 )
 
@@ -37,7 +38,7 @@ func TestGetDecision(t *testing.T) {
 	defer reader.Close()
 
 	serverTransport, clientTransport := mcp.NewInMemoryTransports()
-	server, err := New(reader).Connect(t.Context(), serverTransport, nil)
+	server, err := New(g.New(reader)).Connect(t.Context(), serverTransport, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
