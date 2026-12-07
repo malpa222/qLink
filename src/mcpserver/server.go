@@ -30,5 +30,29 @@ func New(graph *g.Graph) *mcp.Server {
 		return nil, record, err
 	})
 
+	type addDecisionOutput struct {
+		Path string `json:"path"`
+	}
+	no := false
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "add_decision",
+		Description: "Create a new ADR from Markdown at a repo-relative path under docs/adr/. The parent directory must exist and existing files are never overwritten.",
+		Annotations: &mcp.ToolAnnotations{
+			DestructiveHint: &no,
+			IdempotentHint:  true,
+			OpenWorldHint:   &no,
+		},
+	}, func(
+		_ context.Context,
+		_ *mcp.CallToolRequest,
+		input struct {
+			Path     string `json:"path" jsonschema:"Repo-relative Markdown path under docs/adr/."`
+			Markdown string `json:"markdown" jsonschema:"Complete, nonblank Markdown content to write unchanged."`
+		},
+	) (*mcp.CallToolResult, addDecisionOutput, error) {
+		err := graph.Add(input.Path, input.Markdown)
+		return nil, addDecisionOutput{Path: input.Path}, err
+	})
+
 	return server
 }

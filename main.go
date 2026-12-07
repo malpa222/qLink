@@ -7,9 +7,10 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	d "open-adr/src/decision"
 	g "open-adr/src/graph"
-	m "open-adr/src/markdown"
 	"open-adr/src/mcpserver"
+	"open-adr/src/store"
 )
 
 func main() {
@@ -26,11 +27,11 @@ func main() {
 }
 
 func run(ctx context.Context, repo string) error {
-	reader, err := m.Open(repo, g.Directory)
+	store, err := store.Open(repo, d.Directory)
 	if err != nil {
 		return err
 	}
-	defer reader.Close()
+	defer store.Close()
 
-	return mcpserver.New(g.New(reader)).Run(ctx, &mcp.StdioTransport{})
+	return mcpserver.New(g.New(store)).Run(ctx, &mcp.StdioTransport{})
 }

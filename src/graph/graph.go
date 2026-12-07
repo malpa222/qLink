@@ -7,26 +7,24 @@ import (
 	"strings"
 
 	d "open-adr/src/decision"
-	m "open-adr/src/markdown"
+	"open-adr/src/store"
 )
 
-const Directory = "docs/adr"
-
 type Graph struct {
-	reader *m.Reader
+	store *store.Store
 }
 
-func New(reader *m.Reader) *Graph {
-	return &Graph{reader: reader}
+func New(store *store.Store) *Graph {
+	return &Graph{store: store}
 }
 
 func (g *Graph) Resolve(reference string) (d.Decision, error) {
-	name, ok := strings.CutPrefix(reference, Directory+"/")
-	if !ok || !fs.ValidPath(name) || !strings.HasSuffix(name, ".md") || strings.ContainsRune(name, 0) {
-		return d.Decision{}, errors.New("expected a repo-relative .md path under " + Directory + "/")
+	record, err := d.New(reference)
+	if err != nil {
+		return d.Decision{}, err
 	}
 
-	content, err := g.reader.ReadFile(name)
+	content, err := g.store.ReadFile(record.ADRRelativePath())
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			err = errors.New("decision not found")
@@ -35,8 +33,25 @@ func (g *Graph) Resolve(reference string) (d.Decision, error) {
 		return d.Decision{}, fmt.Errorf("get decision %q: %w", reference, err)
 	}
 
-	return d.Decision{
-		Path:     reference,
-		Markdown: content,
-	}, nil
+	record.Markdown = content
+	return record, nil
+}
+
+func (g *Graph) Add(path, markdown string) error {
+	record, err := d.New(path)
+	if err != nil {
+		return fmt.Errorf("add decision %q: %w", path, err)
+	}
+
+	if strings.TrimSpace(markdown) == "" {
+		return fmt.Errorf("add decision %q: markdown must not be blank", path)
+	}
+
+	if err := g.store.CreateFile(record.ADRRelativePath(), markdown); err != nil {
+		if errors.Is(err, fs.ErrExist) {
+			return fmt.Errorf("add decision %q: decision already exists: %w", record.Path, err)
+		}
+		return fmt.Errorf("add decision %q: %w", record.Path, err)
+	}
+	return nil
 }
