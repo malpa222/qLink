@@ -8,20 +8,11 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"open-adr/src/decision"
-	"open-adr/src/markdown"
+	d "open-adr/src/decision"
+	m "open-adr/src/markdown"
 )
 
-type getDecisionInput struct {
-	Path string `json:"path" jsonschema:"Repo-relative Markdown path under docs/adr/."`
-}
-
-type getDecisionOutput struct {
-	Path     string `json:"path"`
-	Markdown string `json:"markdown"`
-}
-
-func New(reader *markdown.Reader) *mcp.Server {
+func New(reader *m.Reader) *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{
 		Name:    "open-adr",
 		Version: "0.1.0",
@@ -34,11 +25,13 @@ func New(reader *markdown.Reader) *mcp.Server {
 	}, func(
 		_ context.Context,
 		_ *mcp.CallToolRequest,
-		input getDecisionInput,
-	) (*mcp.CallToolResult, getDecisionOutput, error) {
-		name, err := decision.ResolveReference(input.Path)
+		input struct {
+			Path string `json:"path" jsonschema:"Repo-relative Markdown path under docs/adr/."`
+		},
+	) (*mcp.CallToolResult, d.Decision, error) {
+		name, err := d.ResolveReference(input.Path)
 		if err != nil {
-			return nil, getDecisionOutput{}, err
+			return nil, d.Decision{}, err
 		}
 
 		content, err := reader.ReadFile(name)
@@ -47,10 +40,10 @@ func New(reader *markdown.Reader) *mcp.Server {
 				err = errors.New("decision not found")
 			}
 
-			return nil, getDecisionOutput{}, fmt.Errorf("get decision %q: %w", input.Path, err)
+			return nil, d.Decision{}, fmt.Errorf("get decision %q: %w", input.Path, err)
 		}
 
-		return nil, getDecisionOutput{
+		return nil, d.Decision{
 			Path:     input.Path,
 			Markdown: content,
 		}, nil

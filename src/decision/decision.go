@@ -8,6 +8,11 @@ import (
 
 const Directory = "docs/adr"
 
+type Decision struct {
+	Path     string `json:"path"`
+	Markdown string `json:"markdown"`
+}
+
 func ResolveReference(reference string) (string, error) {
 	name, ok := strings.CutPrefix(reference, Directory+"/")
 

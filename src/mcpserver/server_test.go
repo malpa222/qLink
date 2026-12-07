@@ -8,7 +8,7 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	"open-adr/src/markdown"
+	m "open-adr/src/markdown"
 )
 
 func TestGetDecision(t *testing.T) {
@@ -30,7 +30,7 @@ func TestGetDecision(t *testing.T) {
 
 	write(filename, "# Use a queue\n")
 
-	reader, err := markdown.Open(repo, "docs/adr")
+	reader, err := m.Open(repo, "docs/adr")
 	if err != nil {
 		t.Fatal(err)
 	}
