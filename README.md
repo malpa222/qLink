@@ -18,19 +18,19 @@ Configure your agent to launch the binary over stdio with `--repo /absolute/path
 o2ctl mcp mount open-adr -- /absolute/path/to/open-adr --repo /absolute/path/to/checkout
 ```
 
-`get_decision` takes a known repo-relative Markdown path, such as `docs/adr/czesc-kuba.md`, and returns `path` and `markdown`. It reads the current file on each call and does not search for or modify decisions.
+`get_record` takes a known repo-relative Markdown path, such as `docs/adr/czesc-kuba.md`, and returns `path` and `markdown`. It reads the current file on each call and does not search for or modify records.
 
-`add_decision` is available on every mount. Pass `path` and nonblank `markdown` to create a new ADR:
+`add_record` is available on every mount. Pass `path` and nonblank `markdown` to create a new ADR:
 
 ```json
 {"path":"docs/adr/use-fifo.md","markdown":"# Use FIFO\n\n## Context\nJobs arrive in order.\n\n## Related\n\n## Decision\nProcess jobs in arrival order.\n\n## Consequences\nLater jobs wait.\n"}
 ```
 
-Success returns `{"path":"docs/adr/use-fifo.md"}`. `get_decision` can immediately read the Markdown exactly as supplied. The parent directory must already exist. An existing path is an error, even for identical content; the original file is never overwritten.
+Success returns `{"path":"docs/adr/use-fifo.md"}`. `get_record` can immediately read the Markdown exactly as supplied. The parent directory must already exist. An existing path is an error, even for identical content; the original file is never overwritten.
 
-## Decision ontology
+## Record ontology
 
-[`ontology.yaml`](ontology.yaml) defines the Relate graph for one checkout. Each ADR is a `Decision`: its repo-relative path is the ID and its first heading is the title. The `Context`, `Decision`, and `Consequences` sections are Markdown text properties. Between `Context` and `Decision`, use a `Related` section for Markdown links to other ADRs. Each link is an outgoing `RELATED_TO` edge; leave the section empty for a standalone decision.
+[`ontology.yaml`](ontology.yaml) defines the Relate graph for one checkout. Each ADR is a `Record`: its repo-relative path is the ID and its first heading is the title. The `Context`, `Decision`, and `Consequences` sections are Markdown text properties. Between `Context` and `Decision`, use a `Related` section for Markdown links to other ADRs. Each link is an outgoing `RELATED_TO` edge; leave the section empty for a standalone record.
 
 To try the ontology without creating a database or importing any records:
 

@@ -7,9 +7,9 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	d "open-adr/src/decision"
 	g "open-adr/src/graph"
 	"open-adr/src/mcpserver"
+	r "open-adr/src/record"
 	"open-adr/src/store"
 )
 
@@ -27,7 +27,7 @@ func main() {
 }
 
 func run(ctx context.Context, repo string) error {
-	store, err := store.Open(repo, d.Directory)
+	store, err := store.Open(repo, r.Directory)
 	if err != nil {
 		return err
 	}

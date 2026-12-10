@@ -3,8 +3,8 @@ version: "1"
 id: open-adr
 description: Architecture decisions from one repository's docs/adr/ directory.
 nodes:
-  Decision:
-    label: Decision
+  Record:
+    label: Record
     description: One Markdown architecture decision record.
     properties:
       id:
@@ -30,6 +30,6 @@ nodes:
 relationships:
   RELATED_TO:
     type: RELATED_TO
-    from: {node: Decision}
-    to: {node: Decision}
+    from: {node: Record}
+    to: {node: Record}
     description: A link in the source record's Related section points to the target record. A decision may link to zero or more other decisions.

@@ -1,6 +1,6 @@
 # open-adr
 
-This Go MCP server reads architecture decision records over stdio. Markdown files in `docs/adr/` are the source of truth. Use `get_decision` with a known repo-relative Markdown path; the tool neither searches for nor edits decisions.
+This Go MCP server reads and creates architecture decision records over stdio. Markdown files in `docs/adr/` are the source of truth. Use `get_record` to read a known repo-relative Markdown path and `add_record` to create a new record without overwriting an existing file.
 
 ## Development
 

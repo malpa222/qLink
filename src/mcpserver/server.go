@@ -5,8 +5,8 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
-	d "open-adr/src/decision"
 	g "open-adr/src/graph"
+	r "open-adr/src/record"
 )
 
 func New(graph *g.Graph) *mcp.Server {
@@ -16,7 +16,7 @@ func New(graph *g.Graph) *mcp.Server {
 	}, nil)
 
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "get_decision",
+		Name:        "get_record",
 		Description: "Read a known ADR by its repo-relative Markdown path under docs/adr/.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(
@@ -25,17 +25,18 @@ func New(graph *g.Graph) *mcp.Server {
 		input struct {
 			Path string `json:"path" jsonschema:"Repo-relative Markdown path under docs/adr/."`
 		},
-	) (*mcp.CallToolResult, d.Decision, error) {
+	) (*mcp.CallToolResult, r.Record, error) {
 		record, err := graph.Resolve(input.Path)
 		return nil, record, err
 	})
 
-	type addDecisionOutput struct {
+	type addRecordOutput struct {
 		Path string `json:"path"`
 	}
+
 	no := false
 	mcp.AddTool(server, &mcp.Tool{
-		Name:        "add_decision",
+		Name:        "add_record",
 		Description: "Create a new ADR from Markdown at a repo-relative path under docs/adr/. The parent directory must exist and existing files are never overwritten.",
 		Annotations: &mcp.ToolAnnotations{
 			DestructiveHint: &no,
@@ -49,9 +50,9 @@ func New(graph *g.Graph) *mcp.Server {
 			Path     string `json:"path" jsonschema:"Repo-relative Markdown path under docs/adr/."`
 			Markdown string `json:"markdown" jsonschema:"Complete, nonblank Markdown content to write unchanged."`
 		},
-	) (*mcp.CallToolResult, addDecisionOutput, error) {
+	) (*mcp.CallToolResult, addRecordOutput, error) {
 		err := graph.Add(input.Path, input.Markdown)
-		return nil, addDecisionOutput{Path: input.Path}, err
+		return nil, addRecordOutput{Path: input.Path}, err
 	})
 
 	return server

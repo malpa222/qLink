@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	d "open-adr/src/decision"
 	g "open-adr/src/graph"
+	r "open-adr/src/record"
 	"open-adr/src/store"
 )
 
@@ -17,12 +17,12 @@ func openGraph(t *testing.T) (*g.Graph, string) {
 	t.Helper()
 
 	repo := t.TempDir()
-	dir := filepath.Join(repo, d.Directory)
+	dir := filepath.Join(repo, r.Directory)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
 
-	store, err := store.Open(repo, d.Directory)
+	store, err := store.Open(repo, r.Directory)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,7 +52,7 @@ func TestGraphRejectsInvalidReferences(t *testing.T) {
 				t.Fatalf("Resolve(%q) error = %v, want invalid reference", reference, err)
 			}
 
-			err = graph.Add(reference, "# Decision\n")
+			err = graph.Add(reference, "# Record\n")
 			if err == nil || !strings.Contains(err.Error(), "expected a repo-relative .md path under docs/adr/") {
 				t.Fatalf("Add(%q) error = %v, want invalid reference", reference, err)
 			}
@@ -65,14 +65,14 @@ func TestResolveAcceptsLinuxFilenameCharacters(t *testing.T) {
 
 	for _, name := range []string{`..\queue.md`, "file:stream.md"} {
 		t.Run(name, func(t *testing.T) {
-			if err := os.WriteFile(filepath.Join(dir, name), []byte("# Decision\n"), 0o644); err != nil {
+			if err := os.WriteFile(filepath.Join(dir, name), []byte("# Record\n"), 0o644); err != nil {
 				t.Fatal(err)
 			}
 
-			reference := d.Directory + "/" + name
+			reference := r.Directory + "/" + name
 			got, err := graph.Resolve(reference)
 
-			want := d.Decision{Path: reference, Markdown: "# Decision\n"}
+			want := r.Record{Path: reference, Markdown: "# Record\n"}
 			if err != nil || got != want {
 				t.Fatalf("Resolve(%q) = %+v, %v; want %+v", reference, got, err, want)
 			}
@@ -84,7 +84,7 @@ func TestAddRejectsBlankMarkdown(t *testing.T) {
 	graph, dir := openGraph(t)
 
 	for _, markdown := range []string{"", "\t \r\n\u00a0"} {
-		err := graph.Add(d.Directory+"/queue.md", markdown)
+		err := graph.Add(r.Directory+"/queue.md", markdown)
 		if err == nil || !strings.Contains(err.Error(), "markdown must not be blank") {
 			t.Fatalf("Add with markdown %q error = %v, want blank markdown error", markdown, err)
 		}
@@ -99,9 +99,9 @@ func TestAddRoundTripsMarkdownAndLinuxFilenames(t *testing.T) {
 
 	for _, name := range []string{"queue.md", `..\queue.md`, "file:stream.md"} {
 		t.Run(name, func(t *testing.T) {
-			record := d.Decision{
-				Path:     d.Directory + "/" + name,
-				Markdown: "  # Decision\r\n\r\nUse a queue.  \r\n\t",
+			record := r.Record{
+				Path:     r.Directory + "/" + name,
+				Markdown: "  # Record\r\n\r\nUse a queue.  \r\n\t",
 			}
 			if err := graph.Add(record.Path, record.Markdown); err != nil {
 				t.Fatalf("Add(%q): %v", record.Path, err)
@@ -114,16 +114,16 @@ func TestAddRoundTripsMarkdownAndLinuxFilenames(t *testing.T) {
 	}
 }
 
-func TestAddDoesNotOverwriteExistingDecision(t *testing.T) {
+func TestAddDoesNotOverwriteExistingRecord(t *testing.T) {
 	graph, dir := openGraph(t)
-	original := d.Decision{Path: d.Directory + "/queue.md", Markdown: "# Original\n"}
+	original := r.Record{Path: r.Directory + "/queue.md", Markdown: "# Original\n"}
 	if err := os.WriteFile(filepath.Join(dir, "queue.md"), []byte(original.Markdown), 0o644); err != nil {
 		t.Fatal(err)
 	}
 
 	err := graph.Add(original.Path, "# Replacement\n")
-	if !errors.Is(err, fs.ErrExist) || !strings.Contains(err.Error(), "decision already exists") {
-		t.Fatalf("Add(%q) error = %v, want decision already exists", original.Path, err)
+	if !errors.Is(err, fs.ErrExist) || !strings.Contains(err.Error(), "record already exists") {
+		t.Fatalf("Add(%q) error = %v, want record already exists", original.Path, err)
 	}
 	got, err := graph.Resolve(original.Path)
 	if err != nil || got != original {
@@ -133,10 +133,10 @@ func TestAddDoesNotOverwriteExistingDecision(t *testing.T) {
 
 func TestAddDoesNotCreateMissingParent(t *testing.T) {
 	graph, _ := openGraph(t)
-	record := d.Decision{Path: d.Directory + "/missing/queue.md", Markdown: "# Decision\n"}
+	record := r.Record{Path: r.Directory + "/missing/queue.md", Markdown: "# Record\n"}
 
 	err := graph.Add(record.Path, record.Markdown)
 	if !errors.Is(err, fs.ErrNotExist) || !strings.Contains(err.Error(), record.Path) {
-		t.Fatalf("Add(%q) error = %v, want missing parent error with decision path", record.Path, err)
+		t.Fatalf("Add(%q) error = %v, want missing parent error with record path", record.Path, err)
 	}
 }
