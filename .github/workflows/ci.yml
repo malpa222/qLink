@@ -93,5 +93,9 @@ jobs:
         run: |
           files=(open-adr-{linux,darwin}-{amd64,arm64}.tar.gz open-adr-windows-amd64.zip)
           sha256sum "${files[@]}" > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
-            --verify-tag --generate-notes "${files[@]}" SHA256SUMS
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null; then
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${files[@]}" SHA256SUMS
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --verify-tag --generate-notes "${files[@]}" SHA256SUMS
+          fi

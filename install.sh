@@ -42,7 +42,7 @@ install_open_adr() {
     esac
     if [ "$#" -lt 2 ]; then
         for file in SHA256SUMS "$archive"; do
-            curl -fsSL --proto '=https' --retry 3 "https://github.com/malpa222/open-adr/releases/$source/$file" -o "$work/$file"
+            curl -fsSL --proto '=https' --retry 3 "https://github.com/malpa222/qLink/releases/$source/$file" -o "$work/$file"
         done
     fi
     (

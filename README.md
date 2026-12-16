@@ -1,8 +1,8 @@
 # qLink
 
-[![CI](https://github.com/malpa222/open-adr/actions/workflows/ci.yml/badge.svg)](https://github.com/malpa222/open-adr/actions/workflows/ci.yml)
+[![CI](https://github.com/malpa222/qLink/actions/workflows/ci.yml/badge.svg)](https://github.com/malpa222/qLink/actions/workflows/ci.yml)
 [![Lint: golangci-lint](https://img.shields.io/badge/lint-golangci--lint-00ADD8?style=flat-square&logo=go&logoColor=white)](https://golangci-lint.run/)
-[![Release](https://img.shields.io/github/v/release/malpa222/open-adr?style=flat-square)](https://github.com/malpa222/open-adr/releases)
+[![Release](https://img.shields.io/github/v/release/malpa222/qLink?style=flat-square)](https://github.com/malpa222/qLink/releases)
 [![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE.md)
 
 An architectural memory for your AI agents.
@@ -20,14 +20,14 @@ Built with [Relate DB](https://relatedb.ai/)
 Linux / MacOS (x64 or ARM64)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/malpa222/open-adr/main/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/malpa222/qLink/main/install.sh -o install.sh
 sh install.sh
 ```
 
 Windows
 
 ```powershell
-Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/malpa222/open-adr/main/install.ps1 -OutFile install.ps1
+Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/malpa222/qLink/main/install.ps1 -OutFile install.ps1
 & .\install.ps1
 ```
 
@@ -40,8 +40,10 @@ Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/malpa222/op
 | read   | Read an ADR by exact name  | `read(name)`                                       |
 | link   | Link one ADR to another    | `link(source, target, [type])`                     |
 | unlink | Remove a directed link     | `unlink(source, target, [type])`                   |
-| impact | List direct links to and from an ADR | `impact(name)`                           |
+| impact | Follow links in either direction | `impact(name, [limit])`                       |
 | search | Search text, filter by tag | `search(phrase, [tags], [limit])`                  |
+
+For `impact`, `limit` counts hops, not results. Omit it for direct links, use `2` to include links one step further, or `0` for all reachable links. Each link appears once in its original direction.
 
 ## Core philosophy
 
