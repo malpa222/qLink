@@ -13,9 +13,9 @@ command -v jq >/dev/null || { echo 'These tests require jq' >&2; exit 1; }
 
 cd "$(dirname "$0")/.."
 tests=$PWD/tests
-bin=$(mktemp -d "${TMPDIR:-/tmp}/open-adr.XXXXXX")
+bin=$(mktemp -d "${TMPDIR:-/tmp}/qlink.XXXXXX")
 trap 'rm -rf -- "$bin"' EXIT
-go build -o "$bin/open-adr" .
+go build -o "$bin/qlink" .
 go build -o "$bin/client" ./tests/client
 mkdir -p "$tests/runs"
 run=$(mktemp -d "$tests/runs/$(date -u +%Y%m%dT%H%M%S.%N)-XXXXXX")
@@ -23,7 +23,7 @@ run=$(mktemp -d "$tests/runs/$(date -u +%Y%m%dT%H%M%S.%N)-XXXXXX")
 call() {
     local tool=$1 args=$2 check=$3 entry status=0
     printf '\n> %s %s\n' "$tool" "$args"
-    entry=$("$bin/client" "$bin/open-adr" "$tool" "$args" | tee -a transcript.jsonl) || status=$?
+    entry=$("$bin/client" "$bin/qlink" "$tool" "$args" | tee -a transcript.jsonl) || status=$?
     jq 'if .error then .error elif .response.isError then .response else .response.structuredContent end' <<<"$entry"
     if (( status )); then exit "$status"; fi
     if ! jq -e ".response | ($check)" <<<"$entry" >/dev/null; then

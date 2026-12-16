@@ -1,4 +1,4 @@
-module github.com/malpa222/open-adr
+module github.com/malpa222/qlink
 
 go 1.25.0
 

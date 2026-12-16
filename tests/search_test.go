@@ -3,8 +3,8 @@ package tests
 import (
 	"testing"
 
-	"github.com/malpa222/open-adr/internal/add"
-	"github.com/malpa222/open-adr/internal/search"
+	"github.com/malpa222/qlink/internal/add"
+	"github.com/malpa222/qlink/internal/search"
 )
 
 func TestFullTextSearch(t *testing.T) {

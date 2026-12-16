@@ -1,8 +1,8 @@
 package list
 
 import (
-	"github.com/malpa222/open-adr/internal/graph"
-	"github.com/malpa222/open-adr/internal/record"
+	"github.com/malpa222/qlink/internal/graph"
+	"github.com/malpa222/qlink/internal/record"
 )
 
 type Input struct {

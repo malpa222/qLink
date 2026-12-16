@@ -5,12 +5,12 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/malpa222/open-adr/internal/add"
-	"github.com/malpa222/open-adr/internal/impact"
-	"github.com/malpa222/open-adr/internal/link"
-	"github.com/malpa222/open-adr/internal/list"
-	"github.com/malpa222/open-adr/internal/read"
-	"github.com/malpa222/open-adr/internal/search"
+	"github.com/malpa222/qlink/internal/add"
+	"github.com/malpa222/qlink/internal/impact"
+	"github.com/malpa222/qlink/internal/link"
+	"github.com/malpa222/qlink/internal/list"
+	"github.com/malpa222/qlink/internal/read"
+	"github.com/malpa222/qlink/internal/search"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
@@ -20,7 +20,7 @@ func Run(ctx context.Context) error {
 }
 
 func newServer() *mcp.Server {
-	server := mcp.NewServer(&mcp.Implementation{Name: "open-adr", Version: "v0.1.0"}, nil)
+	server := mcp.NewServer(&mcp.Implementation{Name: "qlink", Version: "v0.1.0"}, nil)
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "add",

@@ -4,9 +4,9 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/malpa222/open-adr/internal/graph"
-	"github.com/malpa222/open-adr/internal/list"
-	"github.com/malpa222/open-adr/internal/record"
+	"github.com/malpa222/qlink/internal/graph"
+	"github.com/malpa222/qlink/internal/list"
+	"github.com/malpa222/qlink/internal/record"
 )
 
 func TestListByModificationTime(t *testing.T) {

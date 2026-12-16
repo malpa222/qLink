@@ -13,21 +13,21 @@ import (
 )
 
 func main() {
-	if len(os.Args) != 4 {
-		log.Fatal("usage: client <server> <tool> <arguments-json>")
+	if len(os.Args) < 4 {
+		log.Fatal("usage: client <server> <tool> <arguments-json> [server-args...]")
 	}
-	if err := call(os.Args[1], os.Args[2], json.RawMessage(os.Args[3])); err != nil {
+	if err := call(os.Args[1], os.Args[2], json.RawMessage(os.Args[3]), os.Args[4:]); err != nil {
 		log.Fatal(err)
 	}
 }
 
 // A fresh server per call makes every subsequent read exercise on-disk persistence.
-func call(server, tool string, args json.RawMessage) (err error) {
+func call(server, tool string, args json.RawMessage, serverArgs []string) (err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, server)
+	cmd := exec.CommandContext(ctx, server, serverArgs...)
 	cmd.Stderr = os.Stderr
-	client := mcp.NewClient(&mcp.Implementation{Name: "open-adr-e2e", Version: "1"}, nil)
+	client := mcp.NewClient(&mcp.Implementation{Name: "qlink-e2e", Version: "1"}, nil)
 	session, err := client.Connect(ctx, &mcp.CommandTransport{Command: cmd}, nil)
 	if err != nil {
 		return err

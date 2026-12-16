@@ -40,7 +40,7 @@ fetch "https://github.com/relatedb/relate/releases/download/$version/relate-ffi-
 )
 
 export CGO_ENABLED=1 CGO_LDFLAGS="-L$work"
-exe=open-adr
+exe=qlink
 ldflags='-s -w'
 case $os in
     linux)
@@ -53,7 +53,7 @@ case $os in
         ldflags+=' -extldflags=-Wl,-rpath,@executable_path' ;;
     windows)
         lib=relate_ffi.dll
-        exe=open-adr.exe
+        exe=qlink.exe
         export CGO_LDFLAGS="-L$(cygpath -m "$work")"
         (cd "$work" && gendef "$lib" && dlltool --dllname "$lib" --def relate_ffi.def --output-lib librelate_ffi.dll.a) ;;
 esac
@@ -76,22 +76,59 @@ for notice in LICENSE THIRDPARTY-NOTICES.md; do
     fetch "https://raw.githubusercontent.com/relatedb/relate/$version/$notice" "$work/bundle/RELATE-$notice"
 done
 
+# Keep the standalone archives independent of Node and the npm manifests.
 if [[ $os == windows ]]; then
-    archive="open-adr-$platform.zip"
+    archive="qlink-$platform.zip"
     (cd "$work/bundle" && 7z a -tzip "$work/$archive" .)
-    (cd "$work" && sha256sum "$archive" > SHA256SUMS)
-    pwsh -NoProfile -File ./install.ps1 -FromDir "$work" -InstallDir "$work/install"
-    server="$work/install/$exe"
+    mkdir "$work/native"
+    (cd "$work/native" && 7z x "../$archive")
 else
-    archive="open-adr-$platform.tar.gz"
+    archive="qlink-$platform.tar.gz"
     tar -czf "$work/$archive" -C "$work/bundle" .
-    (cd "$work" && shasum -a 256 "$archive" > SHA256SUMS)
-    OPEN_ADR_PREFIX="$work/install" sh install.sh --from-dir "$work"
-    server="$work/install/bin/$exe"
+    mkdir "$work/native"
+    tar -xzf "$work/$archive" -C "$work/native"
 fi
-mv "$work/$archive" dist/
 
-# Run from a fresh consumer project, not from beside the executable.
+# Stage both packages at exactly the tag version without changing the checkout.
+mkdir "$work/launcher"
+cp README.md LICENSE.md npm/qlink.cjs "$work/launcher/"
+release=0.0.0-dev
+if [[ ${GITHUB_REF_TYPE:-} == tag ]]; then release=${GITHUB_REF_NAME#v}; fi
+jq --arg version "$release" '.version = $version | .optionalDependencies[] = $version' \
+    npm/package.json > "$work/launcher/package.json"
+node_os=${os/windows/win32}
+cpu=$(go env GOARCH)
+cpu=${cpu/amd64/x64}
+jq -e --arg os "$node_os" --arg cpu "$cpu" --arg exe "$exe" '
+    (.name + "-" + $os + "-" + $cpu) as $name |
+    select(.optionalDependencies[$name] == .version) |
+    {name: $name, version, license, repository, os: [$os], cpu: [$cpu], main: $exe} +
+    (if $os == "linux" then {libc: ["glibc"]} else {} end)
+' "$work/launcher/package.json" > "$work/bundle/package.json"
+
+(cd "$work/launcher" && npm pack --silent)
+(cd "$work/bundle" && npm pack --silent)
+mv "$work/launcher/"*.tgz "$work/qlink.tgz"
+mv "$work/bundle/"*.tgz "$work/qlink-$platform.tgz"
+
+# Install the actual tarballs before publication, without hitting the registry.
 client="$work/client$(go env GOEXE)"
-cd "$work/project"
-"$client" "$server" list '{}' | jq -e '.response.structuredContent == []'
+(
+    cd "$work/project"
+    echo '{}' > package.json
+    npm install --offline --ignore-scripts --no-audit --no-fund --include=optional \
+        "../qlink.tgz" "../qlink-$platform.tgz"
+    mkdir "other project"
+    if [[ $os == windows ]]; then
+        # Go's exec.Command cannot directly launch the npx.cmd shim.
+        npx --offline -y @malpa222/qlink --help
+        launcher=(node list '{}' node_modules/@malpa222/qlink/qlink.cjs)
+    else
+        launcher=(npx list '{}' --offline -y @malpa222/qlink)
+    fi
+    "$client" "${launcher[@]}" --project "other project" | jq -e '.response.structuredContent == []'
+    [[ -d "other project/docs/adr" && ! -e docs/adr ]]
+    "$client" "$work/native/$exe" list '{}' | jq -e '.response.structuredContent == []'
+    [[ -d docs/adr ]]
+)
+mv "$work/$archive" "$work/qlink.tgz" "$work/qlink-$platform.tgz" dist/

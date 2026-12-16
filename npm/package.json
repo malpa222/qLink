@@ -1,0 +1,24 @@
+{
+  "name": "@malpa222/qlink",
+  "version": "1.0.0",
+  "description": "Local MCP server for architectural decisions in docs/adr",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/malpa222/qLink.git"
+  },
+  "mcpName": "io.github.malpa222/qlink",
+  "bin": {
+    "qlink": "qlink.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "optionalDependencies": {
+    "@malpa222/qlink-darwin-arm64": "1.0.0",
+    "@malpa222/qlink-darwin-x64": "1.0.0",
+    "@malpa222/qlink-linux-arm64": "1.0.0",
+    "@malpa222/qlink-linux-x64": "1.0.0",
+    "@malpa222/qlink-win32-x64": "1.0.0"
+  }
+}
