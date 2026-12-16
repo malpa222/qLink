@@ -27,7 +27,7 @@ try {
         if ($FromDir) {
             Copy-Item -LiteralPath (Join-Path $FromDir $file) -Destination $work
         } else {
-            Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/malpa222/open-adr/releases/$source/$file" -OutFile "$work/$file"
+            Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/malpa222/qLink/releases/$source/$file" -OutFile "$work/$file"
         }
     }
     $pattern = '^([a-fA-F0-9]{64})\s+\*?' + [regex]::Escape($archive) + '$'

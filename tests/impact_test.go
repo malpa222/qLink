@@ -14,7 +14,7 @@ func TestImpactWithoutLinks(t *testing.T) {
 	_, isolated := registerTestADR(t)
 	for _, name := range []string{isolated.Name, "missing"} {
 		t.Run(name, func(t *testing.T) {
-			got, err := impact.Impact(name)
+			got, err := impact.Impact(name, 1)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -46,11 +46,19 @@ func TestImpactPreservesDirectionAndReturnsOnlyDirectLinks(t *testing.T) {
 		}
 	}
 
-	got, err := impact.Impact(current.Name)
+	got, err := impact.Impact(current.Name, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(got.Neighbors) != 2 || !slices.Contains(got.Neighbors, incoming) || !slices.Contains(got.Neighbors, outgoing) {
 		t.Errorf("want only %+v and %+v, got %+v", incoming, outgoing, got.Neighbors)
+	}
+
+	all, err := impact.Impact(current.Name, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(all.Neighbors) != 3 || !slices.Contains(all.Neighbors, unrelated) {
+		t.Errorf("want all three links once around the cycle, got %+v", all.Neighbors)
 	}
 }

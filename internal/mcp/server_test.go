@@ -48,10 +48,14 @@ func connectTestClient(t *testing.T) *mcp.ClientSession {
 
 func TestImpactTool(t *testing.T) {
 	session := connectTestClient(t)
-	call := func(name string) *mcp.CallToolResult {
+	call := func(name string, limit ...int) *mcp.CallToolResult {
 		t.Helper()
+		args := map[string]any{"name": name}
+		if len(limit) > 0 {
+			args["limit"] = limit[0]
+		}
 		result, err := session.CallTool(t.Context(), &mcp.CallToolParams{
-			Name: "impact", Arguments: map[string]any{"name": name},
+			Name: "impact", Arguments: args,
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -77,6 +81,29 @@ func TestImpactTool(t *testing.T) {
 		if got := call(name); got.IsError || !reflect.DeepEqual(got.StructuredContent, want) {
 			t.Errorf("impact(%q): got %+v, want %v", name, got, want)
 		}
+	}
+
+	for _, title := range []string{"Use CVS", "Use RCS"} {
+		if _, err := add.Add(add.Input{Title: title}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, edge := range [][2]string{{"use-svn", "use-cvs"}, {"use-cvs", "use-rcs"}} {
+		if _, err := link.Link(link.Input{Source: edge[0], Target: edge[1], Type: record.Supersedes}); err != nil {
+			t.Fatal(err)
+		}
+		want = append(want, map[string]any{"source": edge[0], "relationship": "SUPERSEDES", "target": edge[1]})
+	}
+	if got := call("use-git"); !reflect.DeepEqual(got.StructuredContent, want[:1]) {
+		t.Errorf("default impact should stop after one hop, got %+v", got)
+	}
+	for limit, count := range map[int]int{1: 1, 2: 2, 0: 3} {
+		if got := call("use-git", limit); got.IsError || !reflect.DeepEqual(got.StructuredContent, want[:count]) {
+			t.Errorf("impact limit %d: got %+v, want %v", limit, got, want[:count])
+		}
+	}
+	if !call("use-git", -1).IsError {
+		t.Error("impact accepted a negative limit")
 	}
 }
 

@@ -78,14 +78,18 @@ func newServer() *mcp.Server {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "impact",
-		Description: "List direct incoming and outgoing links for an exact ADR name, preserving each link's source, relationship and target. Returns an empty list for missing or unlinked ADRs.",
+		Description: "Follow incoming and outgoing links from an exact ADR name up to the hop limit. Return each directed link once, or an empty list for missing or unlinked ADRs.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in impact.In) (*mcp.CallToolResult, any, error) {
 		if strings.TrimSpace(in.Name) == "" {
 			return nil, nil, errors.New("name must not be blank")
 		}
 
-		result, err := impact.Impact(in.Name)
+		limit := 1
+		if in.Limit != nil {
+			limit = *in.Limit
+		}
+		result, err := impact.Impact(in.Name, limit)
 
 		return nil, result.Neighbors, err
 	})
