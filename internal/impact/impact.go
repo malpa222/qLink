@@ -3,7 +3,7 @@ package impact
 import (
 	"errors"
 
-	"github.com/malpa222/open-adr/internal/graph"
+	"github.com/malpa222/qlink/internal/graph"
 )
 
 type In struct {

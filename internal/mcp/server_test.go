@@ -6,10 +6,10 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/malpa222/open-adr/internal/add"
-	"github.com/malpa222/open-adr/internal/graph"
-	"github.com/malpa222/open-adr/internal/link"
-	"github.com/malpa222/open-adr/internal/record"
+	"github.com/malpa222/qlink/internal/add"
+	"github.com/malpa222/qlink/internal/graph"
+	"github.com/malpa222/qlink/internal/link"
+	"github.com/malpa222/qlink/internal/record"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )

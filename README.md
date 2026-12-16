@@ -1,4 +1,4 @@
-# qLink
+# qlink
 
 [![CI](https://github.com/malpa222/qLink/actions/workflows/ci.yml/badge.svg)](https://github.com/malpa222/qLink/actions/workflows/ci.yml)
 [![Lint: golangci-lint](https://img.shields.io/badge/lint-golangci--lint-00ADD8?style=flat-square&logo=go&logoColor=white)](https://golangci-lint.run/)
@@ -17,18 +17,29 @@ Built with [Relate DB](https://relatedb.ai/)
 
 ## Installation
 
-Linux / MacOS (x64 or ARM64)
+### Claude Code
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/malpa222/qLink/main/install.sh -o install.sh
-sh install.sh
+```sh
+claude mcp add qlink -- npx -y @malpa222/qlink
 ```
 
-Windows
+### Codex
 
-```powershell
-Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/malpa222/qLink/main/install.ps1 -OutFile install.ps1
-& .\install.ps1
+```sh
+codex mcp add qlink -- npx -y @malpa222/qlink
+```
+
+### mcp.json
+
+```json
+{
+  "mcpServers": {
+    "qlink": {
+      "command": "npx",
+      "args": ["-y", "@malpa222/qlink", "--project", "/absolute/path/to/repo"]
+    }
+  }
+}
 ```
 
 ## Available tools
@@ -43,8 +54,6 @@ Invoke-WebRequest -UseBasicParsing https://raw.githubusercontent.com/malpa222/qL
 | impact | Follow links in either direction | `impact(name, [limit])`                       |
 | search | Search text, filter by tag | `search(phrase, [tags], [limit])`                  |
 
-For `impact`, `limit` counts hops, not results. Omit it for direct links, use `2` to include links one step further, or `0` for all reachable links. Each link appears once in its original direction.
-
 ## Core philosophy
 
 AI agents have a tendency of rediscovering some architectural decisions that can only be inferred from the code, but are never written anywhere. Since 
@@ -52,7 +61,7 @@ majority of the code is AI generated anyways, filled with stale comments, the ol
 Agents that need to infer stuff from your codebase are less predictable, and the inferring results may vary from model to model, which can also be 
 problematic.
 
-So the goal of OpenADR was to equip AI agents with an access to architectural memory layer, which can be freely edited by you, human. Think of it like an
+The goal of qlink is to give AI agents access to architectural memory that you can edit directly. Think of it like an
 Obsidian Vault, shared by humans and robots.
 
 

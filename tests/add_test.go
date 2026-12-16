@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/malpa222/open-adr/internal/add"
-	"github.com/malpa222/open-adr/internal/read"
+	"github.com/malpa222/qlink/internal/add"
+	"github.com/malpa222/qlink/internal/read"
 
 	relate "github.com/relatedb/relate/clients/go"
 )

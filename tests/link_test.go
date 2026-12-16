@@ -4,10 +4,10 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/malpa222/open-adr/internal/add"
-	"github.com/malpa222/open-adr/internal/link"
-	"github.com/malpa222/open-adr/internal/read"
-	"github.com/malpa222/open-adr/internal/record"
+	"github.com/malpa222/qlink/internal/add"
+	"github.com/malpa222/qlink/internal/link"
+	"github.com/malpa222/qlink/internal/read"
+	"github.com/malpa222/qlink/internal/record"
 )
 
 func TestLinkPersistsDistinctDirectedRelationships(t *testing.T) {

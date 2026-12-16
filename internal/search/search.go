@@ -1,6 +1,6 @@
 package search
 
-import "github.com/malpa222/open-adr/internal/graph"
+import "github.com/malpa222/qlink/internal/graph"
 
 type Input struct {
 	Phrase string   `json:"phrase" jsonschema:"Full-text query supporting quoted phrases, field filters (title:git), wildcards, AND, OR and NOT"`

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "qlink": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@malpa222/qlink@1.1.0"]
+    }
+  }
+}

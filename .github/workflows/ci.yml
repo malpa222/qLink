@@ -55,6 +55,12 @@ jobs:
     steps:
       - *checkout
       - *setup-go
+      - &setup-node
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
       - name: Install MinGW compiler and DLL import tools
         if: runner.os == 'Windows'
         id: msys
@@ -62,17 +68,24 @@ jobs:
         with:
           msystem: UCRT64
           install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-tools
-      - name: Build and smoke-test the archive
+      - name: Build and smoke-test native and npm packages
         shell: bash
         env:
           MSYS_ROOT: ${{ steps.msys.outputs.msys2-location }}
         run: bash .github/package.sh "${{ matrix.platform }}" build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: open-adr-${{ matrix.platform }}
-          path: dist/open-adr-${{ matrix.platform }}.*
+          name: qlink-${{ matrix.platform }}
+          path: dist/qlink-${{ matrix.platform }}.*
           if-no-files-found: error
           compression-level: 0
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.platform == 'linux-amd64'
+        with:
+          name: qlink-launcher
+          path: dist/qlink.tgz
+          if-no-files-found: error
 
   release:
     if: github.event_name == 'push' && github.ref_type == 'tag'
@@ -81,9 +94,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - &download
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: open-adr-*
+          pattern: qlink-*
           merge-multiple: true
           path: dist
       - name: Publish verified tag and checksums
@@ -91,7 +105,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          files=(open-adr-{linux,darwin}-{amd64,arm64}.tar.gz open-adr-windows-amd64.zip)
+          files=(qlink-{linux,darwin}-{amd64,arm64}.tar.gz qlink-windows-amd64.zip)
           sha256sum "${files[@]}" > SHA256SUMS
           if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null; then
             gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" "${files[@]}" SHA256SUMS
@@ -99,3 +113,34 @@ jobs:
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
               --verify-tag --generate-notes "${files[@]}" SHA256SUMS
           fi
+
+  npm:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - *checkout
+      - *setup-node
+      - *download
+      - name: Publish native dependencies before the launcher
+        working-directory: dist
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          files=(qlink-{linux,darwin}-{amd64,arm64}.tgz qlink-windows-amd64.tgz qlink.tgz)
+          for file in "${files[@]}"; do
+            name=$(tar -xOf "$file" package/package.json | jq -er --arg tag "$GITHUB_REF_NAME" 'select("v" + .version == $tag) | .name')
+            # A rerun may have already published some immutable platform packages.
+            status=$(curl -sS -o metadata.json -w '%{http_code}' "https://registry.npmjs.org/$name/${GITHUB_REF_NAME#v}")
+            case $status in
+              200)
+                integrity="sha512-$(openssl dgst -sha512 -binary "$file" | openssl base64 -A)"
+                jq -e --arg integrity "$integrity" '.dist.integrity == $integrity' metadata.json
+                echo "Already published $name with matching integrity" ;;
+              404) npm publish "./$file" --access public --provenance ;;
+              *) echo "npm lookup for $name returned $status" >&2; exit 1 ;;
+            esac
+          done
