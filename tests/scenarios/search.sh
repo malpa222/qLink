@@ -1,5 +1,5 @@
-expect add '{"title":"Use Markdown","context":"ADRs need readable diffs","decision":"Keep decisions in Markdown"}' '.name == "use-markdown"'
-expect add '{"title":"Use Git","context":"Track café menus","decision":"Version the files","tags":["vcs","tools"]}' '.name == "use-git"'
+expect add '{"title":"Use Markdown","status":"accepted","context":"ADRs need readable diffs","decision":"Keep decisions in Markdown","consequences":"Reviews need no special tooling"}' '.name == "use-markdown"'
+expect add '{"title":"Use Git","status":"accepted","context":"Track café menus","decision":"Version the files","consequences":"Retain history","tags":["vcs","tools"]}' '.name == "use-git"'
 
 expect search '{"phrase":"use","tags":["tools","vcs"]}' 'map(.name) == ["use-git"]'
 expect search '{"phrase":"title:markdown^3 title:git","tags":["vcs"],"limit":1}' 'map(.name) == ["use-git"]'

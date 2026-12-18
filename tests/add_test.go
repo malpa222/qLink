@@ -21,9 +21,34 @@ func TestRegisterWritesMarkdownNote(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, body, ok := strings.Cut(string(note), "\n---\n")
-	wantBody := want.Title + "\n\n## context\n\n" + want.Context + "\n\n## decision\n\n" + want.Decision
+	wantBody := want.Title + "\n\n## status\n\n" + want.Status +
+		"\n\n## context\n\n" + want.Context + "\n\n## decision\n\n" + want.Decision +
+		"\n\n## consequences\n\n" + want.Consequences
 	if !ok || strings.TrimSpace(body) != wantBody {
 		t.Errorf("Markdown body: got %q, want %q", body, wantBody)
+	}
+}
+
+func TestRegisterRequiresStatusAndConsequences(t *testing.T) {
+	registerTestADR(t)
+	for _, tc := range []struct {
+		status       string
+		consequences string
+	}{
+		{"", "Track history"},
+		{"Accepted", "Track history"},
+		{"cancelled", "Track history"},
+		{"proposed", ""},
+		{"rejected", " \t\n"},
+	} {
+		in := add.Input{Title: "Use Git", Status: tc.status, Context: "Track changes", Decision: "Commit ADRs", Consequences: tc.consequences}
+		if _, err := add.Add(in); err == nil {
+			t.Fatalf("accepted status %q and consequences %q", tc.status, tc.consequences)
+		}
+	}
+	got, err := read.Read(read.Input{Name: "use-git"})
+	if err != nil || got.Record != nil {
+		t.Fatalf("read after rejected adds: %+v, %v", got, err)
 	}
 }
 
@@ -31,24 +56,26 @@ func TestRegisterPersistsQueryableADR(t *testing.T) {
 	dir, want := registerTestADR(t)
 
 	conn := openTestReader(t, dir)
-	res, err := conn.Query("MATCH (a:ADR) RETURN a.name, a.title, a.context, a.decision")
+	res, err := conn.Query("MATCH (a:ADR) RETURN a.name, a.title, a.status, a.context, a.decision, a.consequences")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(res.Rows) != 1 || !slices.Equal(res.Rows[0], []any{want.Name, want.Title, want.Context, want.Decision}) {
+	if len(res.Rows) != 1 || !slices.Equal(res.Rows[0], []any{want.Name, want.Title, want.Status, want.Context, want.Decision, want.Consequences}) {
 		t.Fatalf("reopened store: got %v, want one ADR matching %+v", res.Rows, want)
 	}
 }
 
 func TestRegisterRelatedADRs(t *testing.T) {
 	dir, first := registerTestADR(t)
-	second, err := add.Add(add.Input{Title: "Use Git"})
+	second, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history."})
 	if err != nil {
 		t.Fatal(err)
 	}
 	source, err := add.Add(add.Input{
-		Title:   "Publish decisions",
-		Related: []string{first.Name, "missing", second.Name, first.Name},
+		Title:        "Publish decisions",
+		Status:       "proposed",
+		Consequences: "Readers need repository access.",
+		Related:      []string{first.Name, "missing", second.Name, first.Name},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -75,7 +102,7 @@ func TestRegisterRelatedADRs(t *testing.T) {
 
 func TestRegisterRejectsDuplicateName(t *testing.T) {
 	_, first := registerTestADR(t)
-	duplicate := add.Input{Title: "  USE MARKDOWN  ", Context: "Different context", Decision: "Different decision"}
+	duplicate := add.Input{Title: "  USE MARKDOWN  ", Status: "rejected", Context: "Different context", Decision: "Different decision", Consequences: "Keep the old format."}
 	if _, err := add.Add(duplicate); err == nil {
 		t.Fatal("registering the same ADR name twice succeeded")
 	}

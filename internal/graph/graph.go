@@ -63,7 +63,7 @@ func open() (*relate.Database, error) {
 		return nil, err
 	}
 
-	if err := os.Setenv("RELATE_MARKDOWN_BODY_PROPERTIES", "title,context,decision"); err != nil {
+	if err := os.Setenv("RELATE_MARKDOWN_BODY_PROPERTIES", "title,status,context,decision,consequences"); err != nil {
 		return nil, err
 	}
 

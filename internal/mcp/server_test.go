@@ -69,7 +69,7 @@ func TestImpactTool(t *testing.T) {
 		t.Fatalf("want empty neighbors, got %+v", got)
 	}
 	for _, title := range []string{"Use Git", "Use SVN"} {
-		if _, err := add.Add(add.Input{Title: title}); err != nil {
+		if _, err := add.Add(add.Input{Title: title, Status: "accepted", Consequences: "Retain history."}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -84,7 +84,7 @@ func TestImpactTool(t *testing.T) {
 	}
 
 	for _, title := range []string{"Use CVS", "Use RCS"} {
-		if _, err := add.Add(add.Input{Title: title}); err != nil {
+		if _, err := add.Add(add.Input{Title: title, Status: "accepted", Consequences: "Retain history."}); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -144,7 +144,23 @@ func TestADRTools(t *testing.T) {
 	if !call("read", map[string]any{"name": " "}).IsError {
 		t.Error("blank name accepted")
 	}
-	draft := map[string]any{"title": "Use Git", "context": "Track changes", "decision": "Commit ADRs", "related": []string{"unknown"}, "tags": []string{"vcs", "tools"}}
+	draft := map[string]any{
+		"title":        "Use Git",
+		"status":       "accepted",
+		"context":      "Track changes",
+		"decision":     "Commit ADRs",
+		"consequences": "Retain history.",
+		"related":      []string{"unknown"},
+		"tags":         []string{"vcs", "tools"},
+	}
+	for _, field := range []string{"status", "consequences"} {
+		value := draft[field]
+		delete(draft, field)
+		if !call("add", draft).IsError {
+			t.Fatalf("accepted ADR without %s", field)
+		}
+		draft[field] = value
+	}
 	check(call("add", draft), `{"name":"use-git"}`)
 	if !call("add", draft).IsError {
 		t.Error("duplicate ADR name accepted")
@@ -154,17 +170,22 @@ func TestADRTools(t *testing.T) {
 	if !ok || adr["created_at"] == nil || adr["modified_at"] == nil {
 		t.Fatalf("read returned no timestamps: %+v", result)
 	}
-	check(result, fmt.Sprintf(`{"name":"use-git","title":"Use Git","tags":["vcs","tools"],"context":"Track changes","decision":"Commit ADRs","created_at":%v,"modified_at":%v}`, adr["created_at"], adr["modified_at"]))
+	check(result, fmt.Sprintf(`{"name":"use-git","title":"Use Git","tags":["vcs","tools"],"status":"accepted","context":"Track changes","decision":"Commit ADRs","consequences":"Retain history.","created_at":%v,"modified_at":%v}`, adr["created_at"], adr["modified_at"]))
 	check(call("list", nil), fmt.Sprintf(`[{"name":"use-git","tags":["vcs","tools"],"created_at":0,"modified_at":%v,"title":"","context":"","decision":""}]`, adr["modified_at"]))
 	check(call("list", map[string]any{"limit": 0}), `[]`)
 	check(call("add", map[string]any{
-		"title":    "Publish ADRs",
-		"context":  "Share decisions",
-		"decision": "Publish from Git",
-		"related":  []string{"use-git", "unknown", "use-git"},
+		"title":        "Publish ADRs",
+		"status":       "proposed",
+		"context":      "Share decisions",
+		"decision":     "Publish from Git",
+		"consequences": "Readers need repository access.",
+		"related":      []string{"use-git", "unknown", "use-git"},
 	}), `{"name":"publish-adrs"}`)
 	linked := call("read", map[string]any{"name": "publish-adrs"})
 	content, ok := linked.StructuredContent.(map[string]any)
+	if content["status"] != "proposed" || content["consequences"] != "Readers need repository access." {
+		t.Errorf("read linked ADR: missing status or consequences in %+v", content)
+	}
 	if linked.IsError || !ok || !reflect.DeepEqual(content["related"], []any{
 		map[string]any{"type": "RELATED_TO", "target": "use-git"},
 	}) {
@@ -180,7 +201,7 @@ func TestADRTools(t *testing.T) {
 	if !call("unlink", custom).IsError {
 		t.Error("unlink accepted an already removed relationship")
 	}
-	check(call("read", lookup), fmt.Sprintf(`{"name":"use-git","title":"Use Git","tags":["vcs","tools"],"context":"Track changes","decision":"Commit ADRs","created_at":%v,"modified_at":%v,"related":[{"type":"SUPERSEDES","target":"publish-adrs"}]}`, adr["created_at"], adr["modified_at"]))
+	check(call("read", lookup), fmt.Sprintf(`{"name":"use-git","title":"Use Git","tags":["vcs","tools"],"status":"accepted","context":"Track changes","decision":"Commit ADRs","consequences":"Retain history.","created_at":%v,"modified_at":%v,"related":[{"type":"SUPERSEDES","target":"publish-adrs"}]}`, adr["created_at"], adr["modified_at"]))
 	check(call("unlink", link), `{"type":"SUPERSEDES","target":"publish-adrs"}`)
 	check(call("impact", lookup), `[{"source":"publish-adrs","relationship":"RELATED_TO","target":"use-git"}]`)
 	if !call("link", map[string]any{"source": "use-git", "target": "missing", "type": "RELATED_TO"}).IsError {

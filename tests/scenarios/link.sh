@@ -1,8 +1,8 @@
-expect add '{"title":"Use SQLite","context":"Single writer","decision":"Store data locally"}' '.name == "use-sqlite"'
-expect add '{"title":"Use PostgreSQL","context":"Concurrent writers","decision":"Share a database"}' '.name == "use-postgresql"'
-expect add '{"title":"Use managed PostgreSQL","context":"Reduce operations","decision":"Delegate backups"}' '.name == "use-managed-postgresql"'
-expect add '{"title":"Pool connections","context":"Bound connections","decision":"Deploy PgBouncer"}' '.name == "pool-connections"'
-expect add '{"title":"Add replicas","context":"Scale reads","decision":"Route reads to replicas"}' '.name == "add-replicas"'
+expect add '{"title":"Use SQLite","status":"rejected","context":"Single writer","decision":"Store data locally","consequences":"Avoid a local database"}' '.name == "use-sqlite"'
+expect add '{"title":"Use PostgreSQL","status":"accepted","context":"Concurrent writers","decision":"Share a database","consequences":"Operate a database server"}' '.name == "use-postgresql"'
+expect add '{"title":"Use managed PostgreSQL","status":"accepted","context":"Reduce operations","decision":"Delegate backups","consequences":"Pay hosting fees"}' '.name == "use-managed-postgresql"'
+expect add '{"title":"Pool connections","status":"proposed","context":"Bound connections","decision":"Deploy PgBouncer","consequences":"Maintain a proxy"}' '.name == "pool-connections"'
+expect add '{"title":"Add replicas","status":"proposed","context":"Scale reads","decision":"Route reads to replicas","consequences":"Reads may be stale"}' '.name == "add-replicas"'
 
 expect link '{"source":"use-postgresql","target":"use-sqlite","type":"SUPERSEDES"}' '.type == "SUPERSEDES" and .target == "use-sqlite"'
 expect link '{"source":"use-managed-postgresql","target":"use-postgresql","type":"SUPERSEDES"}' '.type == "SUPERSEDES" and .target == "use-postgresql"'
@@ -17,7 +17,7 @@ expect unlink '{"source":"add-replicas","target":"pool-connections","type":"refe
 reject link '{"source":"missing","target":"use-sqlite","type":"RELATED_TO"}'
 reject link '{"source":"add-replicas","target":"missing","type":"RELATED_TO"}'
 
-expect read '{"name":"use-sqlite"}' '(.related // []) == []'
+expect read '{"name":"use-sqlite"}' '.status == "rejected" and (.related // []) == []'
 expect read '{"name":"use-postgresql"}' '.related == [{"type":"SUPERSEDES","target":"use-sqlite"}]'
 expect read '{"name":"use-managed-postgresql"}' '.related == [{"type":"SUPERSEDES","target":"use-postgresql"}]'
 expect read '{"name":"pool-connections"}' '.related == [{"type":"DEPENDS_ON","target":"use-managed-postgresql"}]'

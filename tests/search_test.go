@@ -9,7 +9,7 @@ import (
 
 func TestFullTextSearch(t *testing.T) {
 	_, markdown := registerTestADR(t)
-	git, err := add.Add(add.Input{Title: "Use Git", Context: "Track café menus.", Decision: "Version the files."})
+	git, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Context: "Track café menus.", Decision: "Version the files.", Consequences: "Retain history."})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -59,7 +59,7 @@ func TestFullTextSearch(t *testing.T) {
 
 func TestSearchByTags(t *testing.T) {
 	_, markdown := registerTestADR(t)
-	git, err := add.Add(add.Input{Title: "Use Git", Tags: []string{"docs", "vcs"}})
+	git, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history.", Tags: []string{"docs", "vcs"}})
 	if err != nil {
 		t.Fatal(err)
 	}

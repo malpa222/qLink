@@ -11,7 +11,7 @@ import (
 
 func TestListByModificationTime(t *testing.T) {
 	_, first := registerTestADR(t)
-	second := record.NewRecord("Use Git", "", "", nil)
+	second := record.NewRecord("Use Git", "", "", "", "", nil)
 	second.CreatedAt = first.CreatedAt - 1
 	second.ModifiedAt = first.ModifiedAt + 1
 	_, err := graph.Execute(`CREATE (:ADR {name: $name, created_at: $created, modified_at: $modified})`, &map[string]any{

@@ -12,7 +12,7 @@ import (
 
 func TestLinkPersistsDistinctDirectedRelationships(t *testing.T) {
 	_, target := registerTestADR(t)
-	source, err := add.Add(add.Input{Title: "Publish decisions"})
+	source, err := add.Add(add.Input{Title: "Publish decisions", Status: "proposed", Consequences: "Readers need repository access."})
 	if err != nil {
 		t.Fatal(err)
 	}

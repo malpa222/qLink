@@ -13,7 +13,7 @@ import (
 
 func TestReadByName(t *testing.T) {
 	_, want := registerTestADR(t)
-	other := add.Input{Title: "Use Git", Related: []string{want.Name}}
+	other := add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history.", Related: []string{want.Name}}
 	if _, err := add.Add(other); err != nil {
 		t.Fatal(err)
 	}
@@ -42,13 +42,15 @@ func TestReadByName(t *testing.T) {
 
 func TestReadOutgoingRelationships(t *testing.T) {
 	_, first := registerTestADR(t)
-	second, err := add.Add(add.Input{Title: "Use Git"})
+	second, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history."})
 	if err != nil {
 		t.Fatal(err)
 	}
 	source, err := add.Add(add.Input{
-		Title:   "Publish decisions",
-		Related: []string{first.Name, "missing", first.Name},
+		Title:        "Publish decisions",
+		Status:       "proposed",
+		Consequences: "Readers need repository access.",
+		Related:      []string{first.Name, "missing", first.Name},
 	})
 	if err != nil {
 		t.Fatal(err)

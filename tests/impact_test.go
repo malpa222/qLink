@@ -27,11 +27,11 @@ func TestImpactWithoutLinks(t *testing.T) {
 
 func TestImpactPreservesDirectionAndReturnsOnlyDirectLinks(t *testing.T) {
 	_, current := registerTestADR(t)
-	older, err := add.Add(add.Input{Title: "Use plain text"})
+	older, err := add.Add(add.Input{Title: "Use plain text", Status: "rejected", Consequences: "Keep Markdown formatting."})
 	if err != nil {
 		t.Fatal(err)
 	}
-	newer, err := add.Add(add.Input{Title: "Publish decisions"})
+	newer, err := add.Add(add.Input{Title: "Publish decisions", Status: "proposed", Consequences: "Readers need repository access."})
 	if err != nil {
 		t.Fatal(err)
 	}

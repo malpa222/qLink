@@ -10,8 +10,10 @@ import (
 	"github.com/malpa222/qlink/internal/link"
 	"github.com/malpa222/qlink/internal/list"
 	"github.com/malpa222/qlink/internal/read"
+	"github.com/malpa222/qlink/internal/record"
 	"github.com/malpa222/qlink/internal/search"
 
+	"github.com/google/jsonschema-go/jsonschema"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
 
@@ -22,8 +24,15 @@ func Run(ctx context.Context) error {
 func newServer() *mcp.Server {
 	server := mcp.NewServer(&mcp.Implementation{Name: "qlink", Version: "v0.1.0"}, nil)
 
+	addSchema, err := jsonschema.For[add.Input](nil)
+	if err != nil {
+		panic(err)
+	}
+	addSchema.Properties["status"].Enum = []any{record.Proposed, record.Accepted, record.Rejected}
+
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "add",
+		InputSchema: addSchema,
 		Description: "Create an architecture decision record in docs/adr and return its name. The generated name must be unique.",
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in add.Input) (*mcp.CallToolResult, any, error) {
 		result, err := add.Add(in)

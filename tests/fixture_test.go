@@ -18,8 +18,15 @@ func registerTestADR(t *testing.T) (string, record.Record) {
 	if err := graph.Init(); err != nil {
 		t.Fatal(err)
 	}
-	want := record.NewRecord("Use Markdown", "ADRs need readable diffs.", "Keep decisions in Markdown.", []string{"docs", "plain text"})
-	got, err := add.Add(add.Input{Title: want.Title, Context: want.Context, Decision: want.Decision, Tags: want.Tags})
+	want := record.NewRecord("Use Markdown", record.Accepted, "ADRs need readable diffs.", "Keep decisions in Markdown.", "Reviews need no special tooling.", []string{"docs", "plain text"})
+	got, err := add.Add(add.Input{
+		Title:        want.Title,
+		Status:       want.Status,
+		Context:      want.Context,
+		Decision:     want.Decision,
+		Consequences: want.Consequences,
+		Tags:         want.Tags,
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
