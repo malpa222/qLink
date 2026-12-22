@@ -21,11 +21,17 @@ func TestRegisterWritesMarkdownNote(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, body, ok := strings.Cut(string(note), "\n---\n")
-	wantBody := want.Title + "\n\n## status\n\n" + want.Status +
+	frontmatter, body, ok := strings.Cut(string(note), "\n---\n")
+	if !ok {
+		t.Fatal("missing frontmatter delimiter")
+	}
+	if !slices.Contains(strings.Split(frontmatter, "\n"), "status: "+want.Status) {
+		t.Errorf("expected status %q in frontmatter: %s", want.Status, frontmatter)
+	}
+	wantBody := want.Title +
 		"\n\n## context\n\n" + want.Context + "\n\n## decision\n\n" + want.Decision +
 		"\n\n## consequences\n\n" + want.Consequences
-	if !ok || strings.TrimSpace(body) != wantBody {
+	if strings.TrimSpace(body) != wantBody {
 		t.Errorf("Markdown body: got %q, want %q", body, wantBody)
 	}
 }
