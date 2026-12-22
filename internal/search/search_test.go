@@ -1,14 +1,15 @@
-package tests
+package search_test
 
 import (
 	"testing"
 
 	"github.com/malpa222/qlink/internal/add"
 	"github.com/malpa222/qlink/internal/search"
+	"github.com/malpa222/qlink/internal/testutil"
 )
 
 func TestFullTextSearch(t *testing.T) {
-	_, markdown := registerTestADR(t)
+	_, markdown := testutil.RegisterADR(t)
 	git, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Context: "Track café menus.", Decision: "Version the files.", Consequences: "Retain history."})
 	if err != nil {
 		t.Fatal(err)
@@ -58,7 +59,7 @@ func TestFullTextSearch(t *testing.T) {
 }
 
 func TestSearchByTags(t *testing.T) {
-	_, markdown := registerTestADR(t)
+	_, markdown := testutil.RegisterADR(t)
 	git, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history.", Tags: []string{"docs", "vcs"}})
 	if err != nil {
 		t.Fatal(err)
@@ -98,7 +99,7 @@ func TestSearchByTags(t *testing.T) {
 }
 
 func TestFullTextSearchRejectsInvalidBoost(t *testing.T) {
-	registerTestADR(t)
+	testutil.RegisterADR(t)
 	if _, err := search.Search(search.Input{Phrase: "markdown^"}); err == nil {
 		t.Fatal("expected an error for a boost without a multiplier")
 	}

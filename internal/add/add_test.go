@@ -1,4 +1,4 @@
-package tests
+package add_test
 
 import (
 	"os"
@@ -10,12 +10,13 @@ import (
 
 	"github.com/malpa222/qlink/internal/add"
 	"github.com/malpa222/qlink/internal/read"
+	"github.com/malpa222/qlink/internal/testutil"
 
 	relate "github.com/relatedb/relate/clients/go"
 )
 
 func TestRegisterWritesMarkdownNote(t *testing.T) {
-	dir, want := registerTestADR(t)
+	dir, want := testutil.RegisterADR(t)
 	note, err := os.ReadFile(filepath.Join(dir, "ADR", want.Name+".md"))
 	if err != nil {
 		t.Fatal(err)
@@ -30,7 +31,7 @@ func TestRegisterWritesMarkdownNote(t *testing.T) {
 }
 
 func TestRegisterRequiresStatusAndConsequences(t *testing.T) {
-	registerTestADR(t)
+	testutil.RegisterADR(t)
 	for _, tc := range []struct {
 		status       string
 		consequences string
@@ -53,7 +54,7 @@ func TestRegisterRequiresStatusAndConsequences(t *testing.T) {
 }
 
 func TestRegisterPersistsQueryableADR(t *testing.T) {
-	dir, want := registerTestADR(t)
+	dir, want := testutil.RegisterADR(t)
 
 	conn := openTestReader(t, dir)
 	res, err := conn.Query("MATCH (a:ADR) RETURN a.name, a.title, a.status, a.context, a.decision, a.consequences")
@@ -66,7 +67,7 @@ func TestRegisterPersistsQueryableADR(t *testing.T) {
 }
 
 func TestRegisterRelatedADRs(t *testing.T) {
-	dir, first := registerTestADR(t)
+	dir, first := testutil.RegisterADR(t)
 	second, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history."})
 	if err != nil {
 		t.Fatal(err)
@@ -101,7 +102,7 @@ func TestRegisterRelatedADRs(t *testing.T) {
 }
 
 func TestRegisterRejectsDuplicateName(t *testing.T) {
-	_, first := registerTestADR(t)
+	_, first := testutil.RegisterADR(t)
 	duplicate := add.Input{Title: "  USE MARKDOWN  ", Status: "rejected", Context: "Different context", Decision: "Different decision", Consequences: "Keep the old format."}
 	if _, err := add.Add(duplicate); err == nil {
 		t.Fatal("registering the same ADR name twice succeeded")

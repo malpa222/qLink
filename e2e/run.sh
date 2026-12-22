@@ -12,13 +12,13 @@ fi
 command -v jq >/dev/null || { echo 'These tests require jq' >&2; exit 1; }
 
 cd "$(dirname "$0")/.."
-tests=$PWD/tests
+e2e=$PWD/e2e
 bin=$(mktemp -d "${TMPDIR:-/tmp}/qlink.XXXXXX")
 trap 'rm -rf -- "$bin"' EXIT
 go build -o "$bin/qlink" .
-go build -o "$bin/client" ./tests/client
-mkdir -p "$tests/runs"
-run=$(mktemp -d "$tests/runs/$(date -u +%Y%m%dT%H%M%S.%N)-XXXXXX")
+go build -o "$bin/client" ./e2e/client
+mkdir -p "$e2e/runs"
+run=$(mktemp -d "$e2e/runs/$(date -u +%Y%m%dT%H%M%S.%N)-XXXXXX")
 
 call() {
     local tool=$1 args=$2 check=$3 entry status=0
@@ -50,7 +50,7 @@ for scenario in "${scenarios[@]}"; do
     (
         set -e
         cd "$dir"
-        source "$tests/scenarios/$scenario.sh"
+        source "$e2e/scenarios/$scenario.sh"
     )
     status=$?
     set -e
@@ -62,7 +62,7 @@ for scenario in "${scenarios[@]}"; do
     fi
     printf 'Transcript: %s/transcript.jsonl\n' "$dir"
     if [[ -d $dir/docs/adr ]]; then
-        printf 'Inspect: %q %s %s\n' "$tests/inspect.sh" "$scenario" "${run##*/}"
+        printf 'Inspect: %q %s %s\n' "$e2e/inspect.sh" "$scenario" "${run##*/}"
     fi
 done
 exit "$failed"

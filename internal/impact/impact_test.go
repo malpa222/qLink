@@ -1,4 +1,4 @@
-package tests
+package impact_test
 
 import (
 	"slices"
@@ -8,10 +8,11 @@ import (
 	"github.com/malpa222/qlink/internal/impact"
 	"github.com/malpa222/qlink/internal/link"
 	"github.com/malpa222/qlink/internal/record"
+	"github.com/malpa222/qlink/internal/testutil"
 )
 
 func TestImpactWithoutLinks(t *testing.T) {
-	_, isolated := registerTestADR(t)
+	_, isolated := testutil.RegisterADR(t)
 	for _, name := range []string{isolated.Name, "missing"} {
 		t.Run(name, func(t *testing.T) {
 			got, err := impact.Impact(name, 1)
@@ -26,7 +27,7 @@ func TestImpactWithoutLinks(t *testing.T) {
 }
 
 func TestImpactPreservesDirectionAndReturnsOnlyDirectLinks(t *testing.T) {
-	_, current := registerTestADR(t)
+	_, current := testutil.RegisterADR(t)
 	older, err := add.Add(add.Input{Title: "Use plain text", Status: "rejected", Consequences: "Keep Markdown formatting."})
 	if err != nil {
 		t.Fatal(err)

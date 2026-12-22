@@ -1,4 +1,4 @@
-package tests
+package testutil
 
 import (
 	"path/filepath"
@@ -9,7 +9,7 @@ import (
 	"github.com/malpa222/qlink/internal/record"
 )
 
-func registerTestADR(t *testing.T) (string, record.Record) {
+func RegisterADR(t *testing.T) (string, record.Record) {
 	t.Helper()
 	t.Chdir(t.TempDir())
 	dir := filepath.Join("docs", "adr")

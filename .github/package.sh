@@ -62,14 +62,14 @@ case $2 in
     test)
         export LD_LIBRARY_PATH="$work"
         go test -count=1 ./...
-        bash tests/run.sh
+        bash e2e/run.sh
         exit 0 ;;
     build) mkdir -p dist "$work/bundle" "$work/project" ;;
     *) echo "Expected test or build" >&2; exit 2 ;;
 esac
 
 go build -trimpath -ldflags "$ldflags" -o "$work/bundle/$exe" .
-go build -o "$work/client$(go env GOEXE)" ./tests/client
+go build -o "$work/client$(go env GOEXE)" ./e2e/client
 mv "$work/$lib" "$work/bundle/"
 cp LICENSE.md "$work/bundle/"
 for notice in LICENSE THIRDPARTY-NOTICES.md; do

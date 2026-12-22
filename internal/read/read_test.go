@@ -1,4 +1,4 @@
-package tests
+package read_test
 
 import (
 	"reflect"
@@ -9,10 +9,11 @@ import (
 	"github.com/malpa222/qlink/internal/graph"
 	"github.com/malpa222/qlink/internal/read"
 	"github.com/malpa222/qlink/internal/record"
+	"github.com/malpa222/qlink/internal/testutil"
 )
 
 func TestReadByName(t *testing.T) {
-	_, want := registerTestADR(t)
+	_, want := testutil.RegisterADR(t)
 	other := add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history.", Related: []string{want.Name}}
 	if _, err := add.Add(other); err != nil {
 		t.Fatal(err)
@@ -41,7 +42,7 @@ func TestReadByName(t *testing.T) {
 }
 
 func TestReadOutgoingRelationships(t *testing.T) {
-	_, first := registerTestADR(t)
+	_, first := testutil.RegisterADR(t)
 	second, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history."})
 	if err != nil {
 		t.Fatal(err)

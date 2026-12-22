@@ -3,4 +3,5 @@
 /dist/
 /docs/adr/
 /tests/runs/
+/e2e/runs/
 todo.txt

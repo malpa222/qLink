@@ -1,4 +1,4 @@
-package tests
+package link_test
 
 import (
 	"slices"
@@ -8,10 +8,11 @@ import (
 	"github.com/malpa222/qlink/internal/link"
 	"github.com/malpa222/qlink/internal/read"
 	"github.com/malpa222/qlink/internal/record"
+	"github.com/malpa222/qlink/internal/testutil"
 )
 
 func TestLinkPersistsDistinctDirectedRelationships(t *testing.T) {
-	_, target := registerTestADR(t)
+	_, target := testutil.RegisterADR(t)
 	source, err := add.Add(add.Input{Title: "Publish decisions", Status: "proposed", Consequences: "Readers need repository access."})
 	if err != nil {
 		t.Fatal(err)
@@ -47,7 +48,7 @@ func TestLinkPersistsDistinctDirectedRelationships(t *testing.T) {
 }
 
 func TestLinkRejectsMissingADR(t *testing.T) {
-	_, existing := registerTestADR(t)
+	_, existing := testutil.RegisterADR(t)
 	for _, tc := range []struct{ name, source, target string }{
 		{"missing source", "missing", existing.Name},
 		{"missing target", existing.Name, "missing"},

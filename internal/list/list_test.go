@@ -1,4 +1,4 @@
-package tests
+package list_test
 
 import (
 	"reflect"
@@ -7,10 +7,11 @@ import (
 	"github.com/malpa222/qlink/internal/graph"
 	"github.com/malpa222/qlink/internal/list"
 	"github.com/malpa222/qlink/internal/record"
+	"github.com/malpa222/qlink/internal/testutil"
 )
 
 func TestListByModificationTime(t *testing.T) {
-	_, first := registerTestADR(t)
+	_, first := testutil.RegisterADR(t)
 	second := record.NewRecord("Use Git", "", "", "", "", nil)
 	second.CreatedAt = first.CreatedAt - 1
 	second.ModifiedAt = first.ModifiedAt + 1
