@@ -18,8 +18,8 @@ func TestLinkPersistsDistinctDirectedRelationships(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	depends := record.NewRelationship(record.DependsOn, target.Name)
-	extends := record.NewRelationship(record.Extends, target.Name)
+	depends := record.Relationship{Type: record.DependsOn, Target: target.Name}
+	extends := record.Relationship{Type: record.Extends, Target: target.Name}
 	for _, rel := range []record.Relationship{depends, extends, depends} {
 		got, err := link.Link(link.Input{Source: source.Name, Target: rel.Target, Type: rel.Type})
 		if err != nil {

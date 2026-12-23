@@ -25,12 +25,12 @@ func TestRegisterWritesMarkdownNote(t *testing.T) {
 	if !ok {
 		t.Fatal("missing frontmatter delimiter")
 	}
-	if !slices.Contains(strings.Split(frontmatter, "\n"), "status: "+want.Status) {
-		t.Errorf("expected status %q in frontmatter: %s", want.Status, frontmatter)
+	if !slices.Contains(strings.Split(frontmatter, "\n"), "status: "+want.Content.Status) {
+		t.Errorf("expected status %q in frontmatter: %s", want.Content.Status, frontmatter)
 	}
-	wantBody := want.Title +
-		"\n\n## context\n\n" + want.Context + "\n\n## decision\n\n" + want.Decision +
-		"\n\n## consequences\n\n" + want.Consequences
+	wantBody := want.Content.Title +
+		"\n\n## context\n\n" + want.Content.Context + "\n\n## decision\n\n" + want.Content.Decision +
+		"\n\n## consequences\n\n" + want.Content.Consequences
 	if strings.TrimSpace(body) != wantBody {
 		t.Errorf("Markdown body: got %q, want %q", body, wantBody)
 	}
@@ -67,7 +67,7 @@ func TestRegisterPersistsQueryableADR(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(res.Rows) != 1 || !slices.Equal(res.Rows[0], []any{want.Name, want.Title, want.Status, want.Context, want.Decision, want.Consequences}) {
+	if len(res.Rows) != 1 || !slices.Equal(res.Rows[0], []any{want.Name, want.Content.Title, want.Content.Status, want.Content.Context, want.Content.Decision, want.Content.Consequences}) {
 		t.Fatalf("reopened store: got %v, want one ADR matching %+v", res.Rows, want)
 	}
 }

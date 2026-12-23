@@ -12,7 +12,7 @@ import (
 
 func TestListByModificationTime(t *testing.T) {
 	_, first := testutil.RegisterADR(t)
-	second := record.NewRecord("Use Git", "", "", "", "", nil)
+	second := record.New(record.Content{Title: "Use Git"})
 	second.CreatedAt = first.CreatedAt - 1
 	second.ModifiedAt = first.ModifiedAt + 1
 	_, err := graph.Execute(`CREATE (:ADR {name: $name, created_at: $created, modified_at: $modified})`, &map[string]any{
@@ -24,8 +24,8 @@ func TestListByModificationTime(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []record.Record{
-		{Name: second.Name, ModifiedAt: second.ModifiedAt, Tags: []string{}, Related: []record.Relationship{}},
-		{Name: first.Name, ModifiedAt: first.ModifiedAt, Tags: first.Tags, Related: []record.Relationship{}},
+		{Name: second.Name, ModifiedAt: second.ModifiedAt, Content: record.Content{Tags: []string{}}, Related: []record.Relationship{}},
+		{Name: first.Name, ModifiedAt: first.ModifiedAt, Content: record.Content{Tags: first.Content.Tags}, Related: []record.Relationship{}},
 	}
 	for _, limit := range []uint{0, 1, 3} {
 		got, err := list.List(list.Input{Limit: &limit})

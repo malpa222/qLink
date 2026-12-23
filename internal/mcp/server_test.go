@@ -170,8 +170,8 @@ func TestADRTools(t *testing.T) {
 	if !ok || adr["created_at"] == nil || adr["modified_at"] == nil {
 		t.Fatalf("read returned no timestamps: %+v", result)
 	}
-	check(result, fmt.Sprintf(`{"name":"use-git","title":"Use Git","tags":["vcs","tools"],"status":"accepted","context":"Track changes","decision":"Commit ADRs","consequences":"Retain history.","created_at":%v,"modified_at":%v}`, adr["created_at"], adr["modified_at"]))
-	check(call("list", nil), fmt.Sprintf(`[{"name":"use-git","tags":["vcs","tools"],"created_at":0,"modified_at":%v,"title":"","context":"","decision":""}]`, adr["modified_at"]))
+	check(result, fmt.Sprintf(`{"name":"use-git","content":{"title":"Use Git","tags":["vcs","tools"],"status":"accepted","context":"Track changes","decision":"Commit ADRs","consequences":"Retain history."},"created_at":%v,"modified_at":%v}`, adr["created_at"], adr["modified_at"]))
+	check(call("list", nil), fmt.Sprintf(`[{"name":"use-git","created_at":0,"modified_at":%v,"content":{"tags":["vcs","tools"],"title":"","context":"","decision":""}}]`, adr["modified_at"]))
 	check(call("list", map[string]any{"limit": 0}), `[]`)
 	check(call("add", map[string]any{
 		"title":        "Publish ADRs",
@@ -182,11 +182,12 @@ func TestADRTools(t *testing.T) {
 		"related":      []string{"use-git", "unknown", "use-git"},
 	}), `{"name":"publish-adrs"}`)
 	linked := call("read", map[string]any{"name": "publish-adrs"})
-	content, ok := linked.StructuredContent.(map[string]any)
+	linkedADR, ok := linked.StructuredContent.(map[string]any)
+	content, _ := linkedADR["content"].(map[string]any)
 	if content["status"] != "proposed" || content["consequences"] != "Readers need repository access." {
 		t.Errorf("read linked ADR: missing status or consequences in %+v", content)
 	}
-	if linked.IsError || !ok || !reflect.DeepEqual(content["related"], []any{
+	if linked.IsError || !ok || !reflect.DeepEqual(linkedADR["related"], []any{
 		map[string]any{"type": "RELATED_TO", "target": "use-git"},
 	}) {
 		t.Errorf("read linked ADR: got %+v, want one RELATED_TO link to use-git", linked)
@@ -201,7 +202,7 @@ func TestADRTools(t *testing.T) {
 	if !call("unlink", custom).IsError {
 		t.Error("unlink accepted an already removed relationship")
 	}
-	check(call("read", lookup), fmt.Sprintf(`{"name":"use-git","title":"Use Git","tags":["vcs","tools"],"status":"accepted","context":"Track changes","decision":"Commit ADRs","consequences":"Retain history.","created_at":%v,"modified_at":%v,"related":[{"type":"SUPERSEDES","target":"publish-adrs"}]}`, adr["created_at"], adr["modified_at"]))
+	check(call("read", lookup), fmt.Sprintf(`{"name":"use-git","content":{"title":"Use Git","tags":["vcs","tools"],"status":"accepted","context":"Track changes","decision":"Commit ADRs","consequences":"Retain history."},"created_at":%v,"modified_at":%v,"related":[{"type":"SUPERSEDES","target":"publish-adrs"}]}`, adr["created_at"], adr["modified_at"]))
 	check(call("unlink", link), `{"type":"SUPERSEDES","target":"publish-adrs"}`)
 	check(call("impact", lookup), `[{"source":"publish-adrs","relationship":"RELATED_TO","target":"use-git"}]`)
 	if !call("link", map[string]any{"source": "use-git", "target": "missing", "type": "RELATED_TO"}).IsError {

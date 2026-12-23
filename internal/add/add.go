@@ -39,19 +39,26 @@ func Add(in Input) (Result, error) {
 		return Result{}, errors.New("consequences must not be blank")
 	}
 
-	record := r.NewRecord(in.Title, in.Status, in.Context, in.Decision, in.Consequences, in.Tags)
+	record := r.New(r.Content{
+		Title:        in.Title,
+		Status:       in.Status,
+		Context:      in.Context,
+		Decision:     in.Decision,
+		Consequences: in.Consequences,
+		Tags:         in.Tags,
+	})
 
 	_, err := graph.Execute(query, &map[string]any{
 		"name":         record.Name,
 		"created_at":   record.CreatedAt,
 		"modified_at":  record.ModifiedAt,
 		"related":      in.Related,
-		"title":        record.Title,
-		"tags":         record.Tags,
-		"status":       record.Status,
-		"context":      record.Context,
-		"decision":     record.Decision,
-		"consequences": record.Consequences,
+		"title":        record.Content.Title,
+		"tags":         record.Content.Tags,
+		"status":       record.Content.Status,
+		"context":      record.Content.Context,
+		"decision":     record.Content.Decision,
+		"consequences": record.Content.Consequences,
 	})
 
 	if err != nil {

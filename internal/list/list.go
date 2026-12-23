@@ -39,7 +39,7 @@ func List(in Input) (Result, error) {
 		records[i] = record.Record{
 			Name:       row[0].(string),
 			ModifiedAt: row[1].(int64),
-			Tags:       record.DecodeTags(row[2]),
+			Content:    record.Content{Tags: record.DecodeTags(row[2])},
 			Related:    []record.Relationship{},
 		}
 	}

@@ -3,6 +3,8 @@ package record
 import (
 	"strings"
 	"time"
+
+	c "github.com/malpa222/qlink/internal/config"
 )
 
 const (
@@ -12,33 +14,33 @@ const (
 )
 
 type Record struct {
-	Name         string         `json:"name"`
-	CreatedAt    int64          `json:"created_at"`
-	ModifiedAt   int64          `json:"modified_at"`
-	Title        string         `json:"title"`
-	Tags         []string       `json:"tags"`
-	Status       string         `json:"status,omitempty"`
-	Context      string         `json:"context"`
-	Decision     string         `json:"decision"`
-	Consequences string         `json:"consequences,omitempty"`
-	Related      []Relationship `json:"related,omitempty"`
+	Name       string         `json:"name"`
+	CreatedAt  int64          `json:"created_at"`
+	ModifiedAt int64          `json:"modified_at"`
+	Content    Content        `json:"content"`
+	Related    []Relationship `json:"related,omitempty"`
 }
 
-func NewRecord(title, status, context, decision, consequences string, tags []string) Record {
-	name := strings.ToLower(strings.TrimSpace(title))
+type Content struct {
+	Scopes       []c.Scope `json:"scopes,omitempty"`
+	Tags         []string  `json:"tags"`
+	Title        string    `json:"title"`
+	Status       string    `json:"status,omitempty"`
+	Context      string    `json:"context"`
+	Decision     string    `json:"decision"`
+	Consequences string    `json:"consequences,omitempty"`
+}
+
+func New(content Content) Record {
+	name := strings.ToLower(strings.TrimSpace(content.Title))
 	name = strings.ReplaceAll(name, " ", "-")
 
 	return Record{
-		Name:         name,
-		CreatedAt:    time.Now().Unix(),
-		ModifiedAt:   time.Now().Unix(),
-		Tags:         tags,
-		Title:        title,
-		Status:       status,
-		Context:      context,
-		Decision:     decision,
-		Consequences: consequences,
-		Related:      []Relationship{},
+		Name:       name,
+		CreatedAt:  time.Now().Unix(),
+		ModifiedAt: time.Now().Unix(),
+		Content:    content,
+		Related:    []Relationship{},
 	}
 }
 
