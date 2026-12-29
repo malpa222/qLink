@@ -14,7 +14,7 @@ type Result struct {
 }
 
 const query string = `MATCH (a:ADR)
-	RETURN a.name, a.modified_at, a.tags
+	RETURN a.name, a.modified_at, a.tags, a.scopes
 	ORDER BY a.modified_at DESC, a.name LIMIT $limit`
 
 func List(in Input) (Result, error) {
@@ -39,8 +39,11 @@ func List(in Input) (Result, error) {
 		records[i] = record.Record{
 			Name:       row[0].(string),
 			ModifiedAt: row[1].(int64),
-			Tags:       record.DecodeTags(row[2]),
-			Related:    []record.Relationship{},
+			Content: record.Content{
+				Tags:   graph.DecodeList(row[2]),
+				Scopes: graph.DecodeList(row[3]),
+			},
+			Related: []record.Relationship{},
 		}
 	}
 

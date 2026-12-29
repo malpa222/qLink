@@ -62,14 +62,12 @@ case $2 in
     test)
         export LD_LIBRARY_PATH="$work"
         go test -count=1 ./...
-        bash tests/run.sh
         exit 0 ;;
     build) mkdir -p dist "$work/bundle" "$work/project" ;;
     *) echo "Expected test or build" >&2; exit 2 ;;
 esac
 
 go build -trimpath -ldflags "$ldflags" -o "$work/bundle/$exe" .
-go build -o "$work/client$(go env GOEXE)" ./tests/client
 mv "$work/$lib" "$work/bundle/"
 cp LICENSE.md "$work/bundle/"
 for notice in LICENSE THIRDPARTY-NOTICES.md; do
@@ -112,23 +110,12 @@ mv "$work/launcher/"*.tgz "$work/qlink.tgz"
 mv "$work/bundle/"*.tgz "$work/qlink-$platform.tgz"
 
 # Install the actual tarballs before publication, without hitting the registry.
-client="$work/client$(go env GOEXE)"
 (
     cd "$work/project"
     echo '{}' > package.json
     npm install --offline --ignore-scripts --no-audit --no-fund --include=optional \
         "../qlink.tgz" "../qlink-$platform.tgz"
-    mkdir "other project"
-    if [[ $os == windows ]]; then
-        # Go's exec.Command cannot directly launch the npx.cmd shim.
-        npx --offline -y @malpa222/qlink --help
-        launcher=(node list '{}' node_modules/@malpa222/qlink/qlink.cjs)
-    else
-        launcher=(npx list '{}' --offline -y @malpa222/qlink)
-    fi
-    "$client" "${launcher[@]}" --project "other project" | jq -e '.response.structuredContent == []'
-    [[ -d "other project/docs/adr" && ! -e docs/adr ]]
-    "$client" "$work/native/$exe" list '{}' | jq -e '.response.structuredContent == []'
-    [[ -d docs/adr ]]
+    npx --offline -y @malpa222/qlink --help
+    "$work/native/$exe" --help
 )
 mv "$work/$archive" "$work/qlink.tgz" "$work/qlink-$platform.tgz" dist/

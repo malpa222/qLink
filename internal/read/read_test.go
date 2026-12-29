@@ -1,4 +1,4 @@
-package tests
+package read_test
 
 import (
 	"reflect"
@@ -12,7 +12,23 @@ import (
 )
 
 func TestReadByName(t *testing.T) {
-	_, want := registerTestADR(t)
+	t.Chdir(t.TempDir())
+	want := record.Record{
+		Name: "use-markdown", CreatedAt: 1, ModifiedAt: 2, Related: []record.Relationship{},
+		Content: record.Content{
+			Title: "Use Markdown", Status: "accepted", Context: "Review changes.",
+			Decision: "Write Markdown.", Consequences: "Readable diffs.",
+			Tags: []string{"docs"}, Scopes: []string{},
+		},
+	}
+	_, err := graph.Execute(`CREATE (:ADR {name: $name, created_at: $created, modified_at: $modified,
+		title: $title, status: $status, context: $context, decision: $decision, consequences: $consequences, tags: $tags})`,
+		&map[string]any{"name": want.Name, "created": want.CreatedAt, "modified": want.ModifiedAt,
+			"title": want.Content.Title, "status": want.Content.Status, "context": want.Content.Context,
+			"decision": want.Content.Decision, "consequences": want.Content.Consequences, "tags": want.Content.Tags})
+	if err != nil {
+		t.Fatal(err)
+	}
 	other := add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history.", Related: []string{want.Name}}
 	if _, err := add.Add(other); err != nil {
 		t.Fatal(err)
@@ -41,7 +57,11 @@ func TestReadByName(t *testing.T) {
 }
 
 func TestReadOutgoingRelationships(t *testing.T) {
-	_, first := registerTestADR(t)
+	t.Chdir(t.TempDir())
+	first, err := add.Add(add.Input{Title: "Use Markdown", Status: "accepted", Consequences: "Readable diffs."})
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history."})
 	if err != nil {
 		t.Fatal(err)

@@ -20,7 +20,7 @@ const query string = `MATCH (a:ADR {name: $name})
 		a.context, a.decision, coalesce(a.consequences, ''),
  		collect(CASE WHEN r IS NOT NULL
    			THEN {type: type(r), target: b.name}
-      	END), a.tags`
+		END), a.tags, a.scopes`
 
 func Read(in Input) (Result, error) {
 	res, err := graph.Execute(query, &map[string]any{
@@ -39,23 +39,26 @@ func Read(in Input) (Result, error) {
 	related := make([]record.Relationship, len(items))
 	for i, item := range items {
 		rel := item.(map[string]any)
-		related[i] = record.NewRelationship(
-			record.RelationshipType(rel["type"].(string)),
-			rel["target"].(string),
-		)
+		related[i] = record.Relationship{
+			Type:   record.RelationshipType(rel["type"].(string)),
+			Target: rel["target"].(string),
+		}
 	}
 
 	adr := &record.Record{
-		Name:         row[0].(string),
-		CreatedAt:    row[1].(int64),
-		ModifiedAt:   row[2].(int64),
-		Title:        row[3].(string),
-		Status:       row[4].(string),
-		Context:      row[5].(string),
-		Decision:     row[6].(string),
-		Consequences: row[7].(string),
-		Related:      related,
-		Tags:         record.DecodeTags(row[9]),
+		Name:       row[0].(string),
+		CreatedAt:  row[1].(int64),
+		ModifiedAt: row[2].(int64),
+		Related:    related,
+		Content: record.Content{
+			Title:        row[3].(string),
+			Status:       row[4].(string),
+			Context:      row[5].(string),
+			Decision:     row[6].(string),
+			Consequences: row[7].(string),
+			Scopes:       graph.DecodeList(row[10]),
+			Tags:         graph.DecodeList(row[9]),
+		},
 	}
 
 	return Result{Record: adr}, nil

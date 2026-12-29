@@ -14,10 +14,3 @@ type Relationship struct {
 	Type   RelationshipType `json:"type"`
 	Target string           `json:"target"`
 }
-
-func NewRelationship(reltype RelationshipType, target string) Relationship {
-	return Relationship{
-		Type:   reltype,
-		Target: target,
-	}
-}

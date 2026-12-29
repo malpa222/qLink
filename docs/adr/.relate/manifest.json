@@ -1,0 +1,175 @@
+{
+  "codec": "markdown",
+  "checkpoint_lsn": 11,
+  "commit_ts": 11,
+  "value_encoding": 4,
+  "next_node_id": 6,
+  "next_rel_id": 5,
+  "indexes": [
+    {
+      "name": "adr_name",
+      "labels": [
+        "ADR"
+      ],
+      "properties": [
+        "name#RANGE#adr_name"
+      ],
+      "type": "RANGE",
+      "index_config": {},
+      "entity_type": "NODE"
+    },
+    {
+      "name": "adr_search",
+      "labels": [
+        "ADR"
+      ],
+      "properties": [
+        "title,context,decision#FULLTEXT#adr_search"
+      ],
+      "type": "FULLTEXT",
+      "index_config": {},
+      "entity_type": "NODE"
+    }
+  ],
+  "constraints": [
+    {
+      "name": "adr_name",
+      "label": "ADR",
+      "properties": [
+        "name"
+      ],
+      "type": "unique",
+      "property_type": null,
+      "entity_type": "NODE",
+      "enforced_label": null
+    }
+  ],
+  "theater": {
+    "databases": {
+      "neo4j": [
+        25,
+        false
+      ],
+      "system": [
+        25,
+        false
+      ],
+      "system_ontologies": [
+        25,
+        false
+      ]
+    },
+    "index_details": {
+      "adr_name": {
+        "kind": "Range",
+        "relationship": false,
+        "labels": [
+          "ADR"
+        ],
+        "properties": [
+          "name"
+        ],
+        "with_properties": []
+      },
+      "adr_search": {
+        "kind": "Fulltext",
+        "relationship": false,
+        "labels": [
+          "ADR"
+        ],
+        "properties": [
+          "title",
+          "context",
+          "decision"
+        ],
+        "with_properties": []
+      }
+    },
+    "index_options": {
+      "adr_name": {},
+      "adr_search": {
+        "indexConfig": {
+          "t": "map",
+          "v": {
+            "fulltext.analyzer": {
+              "t": "string",
+              "v": "standard-folding"
+            },
+            "fulltext.eventually_consistent": {
+              "t": "bool",
+              "v": false
+            }
+          }
+        }
+      }
+    },
+    "graph_types": {},
+    "current_graph_type": {
+      "node_types": [],
+      "edge_types": [],
+      "constraints": [],
+      "drop_constraint_names": []
+    },
+    "derived_constraints": {}
+  },
+  "read_only": false,
+  "learned": {
+    "keys": {
+      "ADR": "name"
+    },
+    "rel_types": [
+      "EXTENDS"
+    ],
+    "folded_keys": []
+  },
+  "bodies": {
+    "default": [
+      "title",
+      "context",
+      "decision",
+      "consequences"
+    ],
+    "per_label": {}
+  },
+  "embeddings": {},
+  "files": {
+    "ADR/delegate-markdown-persistence-to-relate.md": {
+      "len": 1054,
+      "crc": 3576384107,
+      "mtime": 1798560993180633795
+    },
+    "ADR/distribute-native-bundles-through-a-thin-npm-launcher.md": {
+      "len": 1020,
+      "crc": 1284302479,
+      "mtime": 1798560993891634505
+    },
+    "ADR/keep-mcp-transport-separate-from-application-operations.md": {
+      "len": 1035,
+      "crc": 3327485750,
+      "mtime": 1798560993544634158
+    },
+    "ADR/let-consumers-interpret-scope-patterns.md": {
+      "len": 1076,
+      "crc": 2449394281,
+      "mtime": 1798560992782633397
+    },
+    "ADR/qlink-architecture-baseline.md": {
+      "len": 1129,
+      "crc": 384711571,
+      "mtime": 1797457330972674668
+    }
+  },
+  "node_ids": {
+    "ADR/delegate-markdown-persistence-to-relate": 3,
+    "ADR/distribute-native-bundles-through-a-thin-npm-launcher": 5,
+    "ADR/keep-mcp-transport-separate-from-application-operations": 4,
+    "ADR/let-consumers-interpret-scope-patterns": 2,
+    "ADR/qlink-architecture-baseline": 1
+  },
+  "rel_ids": {
+    "ADR/delegate-markdown-persistence-to-relate\u0001EXTENDS\u0001ADR/qlink-architecture-baseline\u0001{}": 2,
+    "ADR/distribute-native-bundles-through-a-thin-npm-launcher\u0001EXTENDS\u0001ADR/qlink-architecture-baseline\u0001{}": 4,
+    "ADR/keep-mcp-transport-separate-from-application-operations\u0001EXTENDS\u0001ADR/qlink-architecture-baseline\u0001{}": 3,
+    "ADR/let-consumers-interpret-scope-patterns\u0001EXTENDS\u0001ADR/qlink-architecture-baseline\u0001{}": 1
+  }
+}
