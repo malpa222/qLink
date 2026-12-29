@@ -1,7 +1,9 @@
 /qlink
 /qlink.exe
 /dist/
-/docs/adr/
+/docs/adr/.relate.lock
+/docs/adr/.relate.writer
+/docs/adr/.relate/wal/
 /tests/runs/
 /e2e/runs/
 todo.txt
