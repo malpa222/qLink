@@ -11,6 +11,7 @@ import (
 	"github.com/malpa222/qlink/internal/list"
 	"github.com/malpa222/qlink/internal/read"
 	"github.com/malpa222/qlink/internal/record"
+	"github.com/malpa222/qlink/internal/scopes"
 	"github.com/malpa222/qlink/internal/search"
 
 	"github.com/google/jsonschema-go/jsonschema"
@@ -42,7 +43,7 @@ func newServer() *mcp.Server {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "list",
-		Description: "List ADR names, tags and modification times, most recently modified first.",
+		Description: "List ADR names, scopes, tags and modification times, most recently modified first.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in list.Input) (*mcp.CallToolResult, any, error) {
 		result, err := list.List(in)
@@ -105,12 +106,22 @@ func newServer() *mcp.Server {
 
 	mcp.AddTool(server, &mcp.Tool{
 		Name:        "search",
-		Description: "Search ADR titles, contexts and decisions by phrase, optionally filtering by tags. Returns names ranked by score, then name.",
+		Description: "Search ADR titles, contexts and decisions by phrase, optionally filtering by tags and scopes. Returns names ranked by score, then name.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
 	}, func(_ context.Context, _ *mcp.CallToolRequest, in search.Input) (*mcp.CallToolResult, any, error) {
 		result, err := search.Search(in)
 
 		return nil, result.Hits, err
+	})
+
+	mcp.AddTool(server, &mcp.Tool{
+		Name:        "scopes",
+		Description: "List scope names, descriptions and patterns from qlink.yaml.",
+		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true},
+	}, func(_ context.Context, _ *mcp.CallToolRequest, _ scopes.Input) (*mcp.CallToolResult, any, error) {
+		result, err := scopes.List()
+
+		return nil, result, err
 	})
 
 	return server

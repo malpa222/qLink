@@ -2,11 +2,11 @@
 set -euo pipefail
 
 if (( $# == 0 )); then
-    scenarios=(add link search)
-elif [[ $# == 1 && $1 =~ ^(add|link|search)$ ]]; then
+    scenarios=(add link search scopes)
+elif [[ $# == 1 && $1 =~ ^(add|link|search|scopes)$ ]]; then
     scenarios=("$1")
 else
-    echo "Usage: $0 [add|link|search]" >&2
+    echo "Usage: $0 [add|link|search|scopes]" >&2
     exit 2
 fi
 command -v jq >/dev/null || { echo 'These tests require jq' >&2; exit 1; }

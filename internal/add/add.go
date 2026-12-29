@@ -4,6 +4,7 @@ import (
 	"errors"
 	"strings"
 
+	"github.com/malpa222/qlink/internal/config"
 	"github.com/malpa222/qlink/internal/graph"
 	r "github.com/malpa222/qlink/internal/record"
 )
@@ -14,6 +15,7 @@ type Input struct {
 	Context      string   `json:"context" jsonschema:"The problem and constraints"`
 	Decision     string   `json:"decision" jsonschema:"The chosen approach"`
 	Consequences string   `json:"consequences" jsonschema:"Benefits and trade-offs of the decision"`
+	Scopes       []string `json:"scopes,omitempty" jsonschema:"Scope names returned by the scopes tool"`
 	Tags         []string `json:"tags,omitempty" jsonschema:"Nonblank tags for exact matching"`
 	Related      []string `json:"related,omitempty" jsonschema:"Existing ADR names to link to; unknown names are ignored"`
 }
@@ -25,7 +27,8 @@ type Result struct {
 const query = `CREATE (a:ADR {name: $name})
 	SET a.title = $title, a.status = $status, a.context = $context,
 	    a.decision = $decision, a.consequences = $consequences,
-	    a.created_at = $created_at, a.modified_at = $modified_at, a.tags = $tags
+	    a.created_at = $created_at, a.modified_at = $modified_at,
+	    a.tags = $tags, a.scopes = $scopes
 	WITH a
 	UNWIND $related AS relatedName
 	MATCH (b:ADR {name: relatedName})
@@ -39,6 +42,10 @@ func Add(in Input) (Result, error) {
 		return Result{}, errors.New("consequences must not be blank")
 	}
 
+	if err := config.ValidateScopes(in.Scopes); err != nil {
+		return Result{}, err
+	}
+
 	record := r.New(r.Content{
 		Title:        in.Title,
 		Status:       in.Status,
@@ -46,6 +53,7 @@ func Add(in Input) (Result, error) {
 		Decision:     in.Decision,
 		Consequences: in.Consequences,
 		Tags:         in.Tags,
+		Scopes:       in.Scopes,
 	})
 
 	_, err := graph.Execute(query, &map[string]any{
@@ -55,6 +63,7 @@ func Add(in Input) (Result, error) {
 		"related":      in.Related,
 		"title":        record.Content.Title,
 		"tags":         record.Content.Tags,
+		"scopes":       record.Content.Scopes,
 		"status":       record.Content.Status,
 		"context":      record.Content.Context,
 		"decision":     record.Content.Decision,

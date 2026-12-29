@@ -23,14 +23,6 @@ const queryLink string = `MATCH (a:ADR {name: $source})
 const queryUnlink string = `MATCH (s:ADR {name: $source})-[r:$($type)]->(t:ADR {name: $target})
 	DELETE r`
 
-func (in Input) params() *map[string]any {
-	return &map[string]any{
-		"source": in.Source,
-		"target": in.Target,
-		"type":   string(in.Type),
-	}
-}
-
 func Link(in Input) (Result, error) {
 	res, err := graph.Execute(queryLink, in.params())
 	if err != nil {
@@ -54,4 +46,12 @@ func Unlink(in Input) (Result, error) {
 	}
 
 	return Result{Type: in.Type, Target: in.Target}, nil
+}
+
+func (in Input) params() *map[string]any {
+	return &map[string]any{
+		"source": in.Source,
+		"target": in.Target,
+		"type":   string(in.Type),
+	}
 }

@@ -17,7 +17,7 @@ expect unlink '{"source":"add-replicas","target":"pool-connections","type":"refe
 reject link '{"source":"missing","target":"use-sqlite","type":"RELATED_TO"}'
 reject link '{"source":"add-replicas","target":"missing","type":"RELATED_TO"}'
 
-expect read '{"name":"use-sqlite"}' '.status == "rejected" and (.related // []) == []'
+expect read '{"name":"use-sqlite"}' '.content.status == "rejected" and (.related // []) == []'
 expect read '{"name":"use-postgresql"}' '.related == [{"type":"SUPERSEDES","target":"use-sqlite"}]'
 expect read '{"name":"use-managed-postgresql"}' '.related == [{"type":"SUPERSEDES","target":"use-postgresql"}]'
 expect read '{"name":"pool-connections"}' '.related == [{"type":"DEPENDS_ON","target":"use-managed-postgresql"}]'

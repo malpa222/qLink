@@ -3,8 +3,6 @@ package record
 import (
 	"strings"
 	"time"
-
-	c "github.com/malpa222/qlink/internal/config"
 )
 
 const (
@@ -22,13 +20,13 @@ type Record struct {
 }
 
 type Content struct {
-	Scopes       []c.Scope `json:"scopes,omitempty"`
-	Tags         []string  `json:"tags"`
-	Title        string    `json:"title"`
-	Status       string    `json:"status,omitempty"`
-	Context      string    `json:"context"`
-	Decision     string    `json:"decision"`
-	Consequences string    `json:"consequences,omitempty"`
+	Scopes       []string `json:"scopes,omitempty"`
+	Tags         []string `json:"tags"`
+	Title        string   `json:"title"`
+	Status       string   `json:"status,omitempty"`
+	Context      string   `json:"context"`
+	Decision     string   `json:"decision"`
+	Consequences string   `json:"consequences,omitempty"`
 }
 
 func New(content Content) Record {

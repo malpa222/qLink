@@ -24,6 +24,7 @@ func RegisterADR(t *testing.T) (string, record.Record) {
 		Context:      "ADRs need readable diffs.",
 		Decision:     "Keep decisions in Markdown.",
 		Consequences: "Reviews need no special tooling.",
+		Scopes:       []string{},
 		Tags:         []string{"docs", "plain text"},
 	})
 	got, err := add.Add(add.Input{

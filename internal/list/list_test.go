@@ -24,8 +24,8 @@ func TestListByModificationTime(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := []record.Record{
-		{Name: second.Name, ModifiedAt: second.ModifiedAt, Content: record.Content{Tags: []string{}}, Related: []record.Relationship{}},
-		{Name: first.Name, ModifiedAt: first.ModifiedAt, Content: record.Content{Tags: first.Content.Tags}, Related: []record.Relationship{}},
+		{Name: second.Name, ModifiedAt: second.ModifiedAt, Content: record.Content{Scopes: []string{}, Tags: []string{}}, Related: []record.Relationship{}},
+		{Name: first.Name, ModifiedAt: first.ModifiedAt, Content: record.Content{Scopes: []string{}, Tags: first.Content.Tags}, Related: []record.Relationship{}},
 	}
 	for _, limit := range []uint{0, 1, 3} {
 		got, err := list.List(list.Input{Limit: &limit})

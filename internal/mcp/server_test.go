@@ -3,6 +3,7 @@ package mcp
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"reflect"
 	"testing"
 
@@ -13,38 +14,6 @@ import (
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 )
-
-func connectTestClient(t *testing.T) *mcp.ClientSession {
-	t.Helper()
-	t.Chdir(t.TempDir())
-	t.Setenv("RELATE_SNAPSHOT_FORMAT", "")
-	t.Setenv("RELATE_MARKDOWN_BODY_PROPERTIES", "")
-	if err := graph.Init(); err != nil {
-		t.Fatal(err)
-	}
-	ctx := t.Context()
-	clientTransport, serverTransport := mcp.NewInMemoryTransports()
-	server, err := newServer().Connect(ctx, serverTransport, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		if err := server.Close(); err != nil {
-			t.Error(err)
-		}
-	})
-	client := mcp.NewClient(&mcp.Implementation{Name: "test-agent", Version: "1"}, nil)
-	session, err := client.Connect(ctx, clientTransport, nil)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() {
-		if err := session.Close(); err != nil {
-			t.Error(err)
-		}
-	})
-	return session
-}
 
 func TestImpactTool(t *testing.T) {
 	session := connectTestClient(t)
@@ -136,6 +105,14 @@ func TestADRTools(t *testing.T) {
 		}
 	}
 
+	check(call("scopes", nil), `{"scopes":{}}`)
+
+	if err := os.WriteFile("qlink.yaml", []byte("scopes:\n  api:\n    patterns: ['apps/api/**/*']\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	check(call("scopes", nil), `{"scopes":{"api":{"patterns":["apps/api/**/*"]}}}`)
+
 	lookup := map[string]any{"name": "use-git"}
 	check(call("list", nil), `[]`)
 	if !call("read", lookup).IsError {
@@ -152,6 +129,7 @@ func TestADRTools(t *testing.T) {
 		"consequences": "Retain history.",
 		"related":      []string{"unknown"},
 		"tags":         []string{"vcs", "tools"},
+		"scopes":       []string{"api"},
 	}
 	for _, field := range []string{"status", "consequences"} {
 		value := draft[field]
@@ -170,8 +148,8 @@ func TestADRTools(t *testing.T) {
 	if !ok || adr["created_at"] == nil || adr["modified_at"] == nil {
 		t.Fatalf("read returned no timestamps: %+v", result)
 	}
-	check(result, fmt.Sprintf(`{"name":"use-git","content":{"title":"Use Git","tags":["vcs","tools"],"status":"accepted","context":"Track changes","decision":"Commit ADRs","consequences":"Retain history."},"created_at":%v,"modified_at":%v}`, adr["created_at"], adr["modified_at"]))
-	check(call("list", nil), fmt.Sprintf(`[{"name":"use-git","created_at":0,"modified_at":%v,"content":{"tags":["vcs","tools"],"title":"","context":"","decision":""}}]`, adr["modified_at"]))
+	check(result, fmt.Sprintf(`{"name":"use-git","content":{"title":"Use Git","tags":["vcs","tools"],"scopes":["api"],"status":"accepted","context":"Track changes","decision":"Commit ADRs","consequences":"Retain history."},"created_at":%v,"modified_at":%v}`, adr["created_at"], adr["modified_at"]))
+	check(call("list", nil), fmt.Sprintf(`[{"name":"use-git","created_at":0,"modified_at":%v,"content":{"tags":["vcs","tools"],"scopes":["api"],"title":"","context":"","decision":""}}]`, adr["modified_at"]))
 	check(call("list", map[string]any{"limit": 0}), `[]`)
 	check(call("add", map[string]any{
 		"title":        "Publish ADRs",
@@ -202,7 +180,7 @@ func TestADRTools(t *testing.T) {
 	if !call("unlink", custom).IsError {
 		t.Error("unlink accepted an already removed relationship")
 	}
-	check(call("read", lookup), fmt.Sprintf(`{"name":"use-git","content":{"title":"Use Git","tags":["vcs","tools"],"status":"accepted","context":"Track changes","decision":"Commit ADRs","consequences":"Retain history."},"created_at":%v,"modified_at":%v,"related":[{"type":"SUPERSEDES","target":"publish-adrs"}]}`, adr["created_at"], adr["modified_at"]))
+	check(call("read", lookup), fmt.Sprintf(`{"name":"use-git","content":{"title":"Use Git","tags":["vcs","tools"],"scopes":["api"],"status":"accepted","context":"Track changes","decision":"Commit ADRs","consequences":"Retain history."},"created_at":%v,"modified_at":%v,"related":[{"type":"SUPERSEDES","target":"publish-adrs"}]}`, adr["created_at"], adr["modified_at"]))
 	check(call("unlink", link), `{"type":"SUPERSEDES","target":"publish-adrs"}`)
 	check(call("impact", lookup), `[{"source":"publish-adrs","relationship":"RELATED_TO","target":"use-git"}]`)
 	if !call("link", map[string]any{"source": "use-git", "target": "missing", "type": "RELATED_TO"}).IsError {
@@ -212,6 +190,7 @@ func TestADRTools(t *testing.T) {
 	if !call("search", map[string]any{"tags": []string{"vcs"}}).IsError {
 		t.Error("search without a phrase accepted")
 	}
+	check(call("search", map[string]any{"phrase": "publish", "scopes": []string{"api"}}), `[]`)
 	check(call("search", map[string]any{"phrase": "publish", "tags": []string{"vcs"}}), `[]`)
 	check(call("search", map[string]any{"phrase": "git", "tags": []string{" "}}), `[]`)
 	search := call("search", map[string]any{"phrase": "title:git", "tags": []string{"vcs"}})
@@ -230,4 +209,36 @@ func TestADRTools(t *testing.T) {
 	if !call("search", map[string]any{"phrase": "git^"}).IsError {
 		t.Error("invalid search query accepted")
 	}
+}
+
+func connectTestClient(t *testing.T) *mcp.ClientSession {
+	t.Helper()
+	t.Chdir(t.TempDir())
+	t.Setenv("RELATE_SNAPSHOT_FORMAT", "")
+	t.Setenv("RELATE_MARKDOWN_BODY_PROPERTIES", "")
+	if err := graph.Init(); err != nil {
+		t.Fatal(err)
+	}
+	ctx := t.Context()
+	clientTransport, serverTransport := mcp.NewInMemoryTransports()
+	server, err := newServer().Connect(ctx, serverTransport, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := server.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	client := mcp.NewClient(&mcp.Implementation{Name: "test-agent", Version: "1"}, nil)
+	session, err := client.Connect(ctx, clientTransport, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := session.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	return session
 }

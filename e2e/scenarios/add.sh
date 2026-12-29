@@ -8,9 +8,9 @@ reject add '{"title":" use GIT ","status":"rejected","context":"Duplicate","deci
 reject read '{"name":"unknown"}'
 
 expect read '{"name":"use-git"}' '
-    .name == "use-git" and .title == "Use Git" and .context == "Track revisions" and
-    .status == "accepted" and .consequences == "Retain history" and
-    .tags == ["vcs","tools"] and .decision == "Commit every ADR" and .created_at > 0 and .modified_at >= .created_at'
+    .name == "use-git" and .content.title == "Use Git" and .content.context == "Track revisions" and
+    .content.status == "accepted" and .content.consequences == "Retain history" and
+    .content.tags == ["vcs","tools"] and .content.decision == "Commit every ADR" and .created_at > 0 and .modified_at >= .created_at'
 expect read '{"name":"publish-adrs"}' '.related == [{"type":"RELATED_TO","target":"use-git"}]'
 
 expect list '{}' '

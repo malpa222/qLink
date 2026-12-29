@@ -20,7 +20,7 @@ const query string = `MATCH (a:ADR {name: $name})
 		a.context, a.decision, coalesce(a.consequences, ''),
  		collect(CASE WHEN r IS NOT NULL
    			THEN {type: type(r), target: b.name}
-      	END), a.tags`
+		END), a.tags, a.scopes`
 
 func Read(in Input) (Result, error) {
 	res, err := graph.Execute(query, &map[string]any{
@@ -56,6 +56,7 @@ func Read(in Input) (Result, error) {
 			Context:      row[5].(string),
 			Decision:     row[6].(string),
 			Consequences: row[7].(string),
+			Scopes:       graph.DecodeList(row[10]),
 			Tags:         graph.DecodeList(row[9]),
 		},
 	}

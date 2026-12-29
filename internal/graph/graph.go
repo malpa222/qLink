@@ -58,6 +58,18 @@ func Execute(query string, params *map[string]any) (res *relate.Result, err erro
 	return res, err
 }
 
+func DecodeList(value any) []string {
+	items, _ := value.([]any)
+	list := make([]string, len(items))
+
+	for i, item := range items {
+		val, _ := item.(string)
+		list[i] = val
+	}
+
+	return list
+}
+
 func open() (*relate.Database, error) {
 	if err := os.Setenv("RELATE_SNAPSHOT_FORMAT", "markdown"); err != nil {
 		return nil, err
@@ -72,16 +84,4 @@ func open() (*relate.Database, error) {
 	} else {
 		return db, nil
 	}
-}
-
-func DecodeList(value any) []string {
-	items, _ := value.([]any)
-	list := make([]string, len(items))
-
-	for i, item := range items {
-		val, _ := item.(string)
-		list[i] = val
-	}
-
-	return list
 }
