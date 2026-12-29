@@ -21,7 +21,6 @@ func main() {
 	}
 }
 
-// A fresh server per call makes every subsequent read exercise on-disk persistence.
 func call(server, tool string, args json.RawMessage, serverArgs []string) (err error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 	defer cancel()

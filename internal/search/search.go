@@ -25,17 +25,6 @@ const query string = `MATCH (adr:ADR)
 	RETURN adr.name AS name, score
 	ORDER BY score DESC, name`
 
-// https://relatedb.ai/docs/guides/cypher/full-text-and-hybrid-search/#match-part-of-a-word-a-typo-or-an-accent
-//
-//	?       Match exactly one character.
-//	*       Match zero or more characters.
-//	~       Allow up to two spelling edits (~1 for one).
-//	^N      Multiply this term's score by N.
-//	:       Search only the named property (title:redis).
-//	"..."   Match consecutive words in order.
-//	AND     Require both terms.
-//	OR      Require at least one term (default).
-//	NOT     Exclude a term.
 func Search(in Input) (Result, error) {
 	var limit uint
 

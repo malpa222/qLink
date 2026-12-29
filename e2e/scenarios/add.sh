@@ -13,7 +13,6 @@ expect read '{"name":"use-git"}' '
     .tags == ["vcs","tools"] and .decision == "Commit every ADR" and .created_at > 0 and .modified_at >= .created_at'
 expect read '{"name":"publish-adrs"}' '.related == [{"type":"RELATED_TO","target":"use-git"}]'
 
-# Modification times have second precision; ties sort by name.
 expect list '{}' '
     (map(.name) | sort) == ["publish-adrs","use-git"] and
     all(.modified_at > 0) and . == sort_by(-.modified_at, .name)'

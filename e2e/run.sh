@@ -45,7 +45,6 @@ for scenario in "${scenarios[@]}"; do
     dir=$run/$scenario
     mkdir "$dir"
     printf '\n=== %s ===\n' "$scenario"
-    # Keep errexit active inside the scenario, but run the others after a failure.
     set +e
     (
         set -e

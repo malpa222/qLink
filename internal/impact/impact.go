@@ -30,7 +30,6 @@ func Impact(name string, depth int) (Result, error) {
 		return Result{}, errors.New("limit must not be negative")
 	}
 
-	// Expand each ADR once, even when multiple paths lead to it.
 	frontier := []string{name}
 	visited := map[string]bool{name: true}
 	seen := make(map[Neighbor]bool)
