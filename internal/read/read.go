@@ -56,7 +56,7 @@ func Read(in Input) (Result, error) {
 			Context:      row[5].(string),
 			Decision:     row[6].(string),
 			Consequences: row[7].(string),
-			Tags:         record.DecodeTags(row[9]),
+			Tags:         graph.DecodeList(row[9]),
 		},
 	}
 

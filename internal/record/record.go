@@ -43,14 +43,3 @@ func New(content Content) Record {
 		Related:    []Relationship{},
 	}
 }
-
-func DecodeTags(value any) []string {
-	items, _ := value.([]any)
-	tags := make([]string, len(items))
-
-	for i, item := range items {
-		tags[i] = item.(string)
-	}
-
-	return tags
-}

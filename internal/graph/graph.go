@@ -73,3 +73,15 @@ func open() (*relate.Database, error) {
 		return db, nil
 	}
 }
+
+func DecodeList(value any) []string {
+	items, _ := value.([]any)
+	list := make([]string, len(items))
+
+	for i, item := range items {
+		val, _ := item.(string)
+		list[i] = val
+	}
+
+	return list
+}
