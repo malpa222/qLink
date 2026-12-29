@@ -41,12 +41,15 @@ func Load() (*Config, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer file.Close()
 
 	decoder := yaml.NewDecoder(file)
 	decoder.KnownFields(true)
 
-	if err := decoder.Decode(cfg); err != nil && !errors.Is(err, io.EOF) {
+	err = decoder.Decode(cfg)
+	if errors.Is(err, io.EOF) {
+		err = nil
+	}
+	if err := errors.Join(err, file.Close()); err != nil {
 		return nil, fmt.Errorf("%s: %w", Filename, err)
 	}
 
