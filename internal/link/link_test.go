@@ -8,11 +8,14 @@ import (
 	"github.com/malpa222/qlink/internal/link"
 	"github.com/malpa222/qlink/internal/read"
 	"github.com/malpa222/qlink/internal/record"
-	"github.com/malpa222/qlink/internal/testutil"
 )
 
 func TestLinkPersistsDistinctDirectedRelationships(t *testing.T) {
-	_, target := testutil.RegisterADR(t)
+	t.Chdir(t.TempDir())
+	target, err := add.Add(add.Input{Title: "Use Markdown", Status: "accepted", Consequences: "Readable diffs."})
+	if err != nil {
+		t.Fatal(err)
+	}
 	source, err := add.Add(add.Input{Title: "Publish decisions", Status: "proposed", Consequences: "Readers need repository access."})
 	if err != nil {
 		t.Fatal(err)
@@ -48,7 +51,11 @@ func TestLinkPersistsDistinctDirectedRelationships(t *testing.T) {
 }
 
 func TestLinkRejectsMissingADR(t *testing.T) {
-	_, existing := testutil.RegisterADR(t)
+	t.Chdir(t.TempDir())
+	existing, err := add.Add(add.Input{Title: "Use Markdown", Status: "accepted", Consequences: "Readable diffs."})
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct{ name, source, target string }{
 		{"missing source", "missing", existing.Name},
 		{"missing target", existing.Name, "missing"},

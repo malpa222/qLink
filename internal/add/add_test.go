@@ -9,15 +9,24 @@ import (
 	"testing"
 
 	"github.com/malpa222/qlink/internal/add"
+	"github.com/malpa222/qlink/internal/graph"
 	"github.com/malpa222/qlink/internal/read"
-	"github.com/malpa222/qlink/internal/testutil"
-
-	relate "github.com/relatedb/relate/clients/go"
 )
 
 func TestRegisterWritesMarkdownNote(t *testing.T) {
-	dir, want := testutil.RegisterADR(t)
-	note, err := os.ReadFile(filepath.Join(dir, "ADR", want.Name+".md"))
+	t.Chdir(t.TempDir())
+	want := add.Input{
+		Title: "Use Markdown", Status: "accepted", Context: "Review changes.",
+		Decision: "Write decisions in Markdown.", Consequences: "Readable diffs.",
+	}
+	got, err := add.Add(want)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Name != "use-markdown" {
+		t.Fatalf("unexpected name %q", got.Name)
+	}
+	note, err := os.ReadFile(filepath.Join("docs", "adr", "ADR", got.Name+".md"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -25,19 +34,19 @@ func TestRegisterWritesMarkdownNote(t *testing.T) {
 	if !ok {
 		t.Fatal("missing frontmatter delimiter")
 	}
-	if !slices.Contains(strings.Split(frontmatter, "\n"), "status: "+want.Content.Status) {
-		t.Errorf("expected status %q in frontmatter: %s", want.Content.Status, frontmatter)
+	if !slices.Contains(strings.Split(frontmatter, "\n"), "status: "+want.Status) {
+		t.Errorf("expected status %q in frontmatter: %s", want.Status, frontmatter)
 	}
-	wantBody := want.Content.Title +
-		"\n\n## context\n\n" + want.Content.Context + "\n\n## decision\n\n" + want.Content.Decision +
-		"\n\n## consequences\n\n" + want.Content.Consequences
+	wantBody := want.Title +
+		"\n\n## context\n\n" + want.Context + "\n\n## decision\n\n" + want.Decision +
+		"\n\n## consequences\n\n" + want.Consequences
 	if strings.TrimSpace(body) != wantBody {
 		t.Errorf("Markdown body: got %q, want %q", body, wantBody)
 	}
 }
 
 func TestRegisterRequiresStatusAndConsequences(t *testing.T) {
-	testutil.RegisterADR(t)
+	t.Chdir(t.TempDir())
 	for _, tc := range []struct {
 		status       string
 		consequences string
@@ -60,20 +69,34 @@ func TestRegisterRequiresStatusAndConsequences(t *testing.T) {
 }
 
 func TestRegisterPersistsQueryableADR(t *testing.T) {
-	dir, want := testutil.RegisterADR(t)
-
-	conn := openTestReader(t, dir)
-	res, err := conn.Query("MATCH (a:ADR) RETURN a.name, a.title, a.status, a.context, a.decision, a.consequences")
+	t.Chdir(t.TempDir())
+	want := add.Input{
+		Title: "Use Markdown", Status: "accepted", Context: "Review changes.",
+		Decision: "Write decisions in Markdown.", Consequences: "Readable diffs.",
+	}
+	got, err := add.Add(want)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(res.Rows) != 1 || !slices.Equal(res.Rows[0], []any{want.Name, want.Content.Title, want.Content.Status, want.Content.Context, want.Content.Decision, want.Content.Consequences}) {
+	if got.Name != "use-markdown" {
+		t.Fatalf("unexpected name %q", got.Name)
+	}
+
+	res, err := graph.Execute("MATCH (a:ADR) RETURN a.name, a.title, a.status, a.context, a.decision, a.consequences", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Rows) != 1 || !slices.Equal(res.Rows[0], []any{got.Name, want.Title, want.Status, want.Context, want.Decision, want.Consequences}) {
 		t.Fatalf("reopened store: got %v, want one ADR matching %+v", res.Rows, want)
 	}
 }
 
 func TestRegisterRelatedADRs(t *testing.T) {
-	dir, first := testutil.RegisterADR(t)
+	t.Chdir(t.TempDir())
+	first, err := add.Add(add.Input{Title: "Use Markdown", Status: "accepted", Consequences: "Readable diffs."})
+	if err != nil {
+		t.Fatal(err)
+	}
 	second, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history."})
 	if err != nil {
 		t.Fatal(err)
@@ -88,9 +111,8 @@ func TestRegisterRelatedADRs(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	conn := openTestReader(t, dir)
-	edges, err := conn.Query(`MATCH (a:ADR)-[:RELATED_TO]->(b:ADR)
-		RETURN a.name, b.name ORDER BY b.name`)
+	edges, err := graph.Execute(`MATCH (a:ADR)-[:RELATED_TO]->(b:ADR)
+		RETURN a.name, b.name ORDER BY b.name`, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +120,7 @@ func TestRegisterRelatedADRs(t *testing.T) {
 	if !reflect.DeepEqual(edges.Rows, want) {
 		t.Errorf("RELATED_TO edges: got %v, want %v", edges.Rows, want)
 	}
-	missing, err := conn.Query(`MATCH (a:ADR {name: 'missing'}) RETURN a.name`)
+	missing, err := graph.Execute(`MATCH (a:ADR {name: 'missing'}) RETURN a.name`, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -108,7 +130,18 @@ func TestRegisterRelatedADRs(t *testing.T) {
 }
 
 func TestRegisterRejectsDuplicateName(t *testing.T) {
-	_, first := testutil.RegisterADR(t)
+	t.Chdir(t.TempDir())
+	if err := graph.Init(); err != nil {
+		t.Fatal(err)
+	}
+	first, err := add.Add(add.Input{Title: "Use Markdown", Status: "accepted", Consequences: "Readable diffs."})
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := read.Read(read.Input{Name: first.Name})
+	if err != nil || before.Record == nil {
+		t.Fatalf("read original: %+v, %v", before, err)
+	}
 	duplicate := add.Input{Title: "  USE MARKDOWN  ", Status: "rejected", Context: "Different context", Decision: "Different decision", Consequences: "Keep the old format."}
 	if _, err := add.Add(duplicate); err == nil {
 		t.Fatal("registering the same ADR name twice succeeded")
@@ -117,22 +150,7 @@ func TestRegisterRejectsDuplicateName(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !reflect.DeepEqual(got.Record, &first) {
-		t.Errorf("duplicate changed original: got %+v, want %+v", got.Record, first)
+	if !reflect.DeepEqual(got.Record, before.Record) {
+		t.Errorf("duplicate changed original: got %+v, want %+v", got.Record, before.Record)
 	}
-}
-
-func openTestReader(t *testing.T, dir string) *relate.Connection {
-	t.Helper()
-	db, err := relate.OpenReadOnly(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { db.Close() })
-	conn, err := db.Connect()
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { conn.Close() })
-	return conn
 }

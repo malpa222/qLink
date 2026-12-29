@@ -5,5 +5,4 @@
 /docs/adr/.relate.writer
 /docs/adr/.relate/wal/
 /tests/runs/
-/e2e/runs/
 todo.txt

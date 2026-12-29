@@ -4,12 +4,19 @@ import (
 	"testing"
 
 	"github.com/malpa222/qlink/internal/add"
+	"github.com/malpa222/qlink/internal/graph"
 	"github.com/malpa222/qlink/internal/search"
-	"github.com/malpa222/qlink/internal/testutil"
 )
 
 func TestFullTextSearch(t *testing.T) {
-	_, markdown := testutil.RegisterADR(t)
+	t.Chdir(t.TempDir())
+	if err := graph.Init(); err != nil {
+		t.Fatal(err)
+	}
+	markdown, err := add.Add(add.Input{Title: "Use Markdown", Status: "accepted", Consequences: "Readable diffs.", Context: "ADRs need readable diffs.", Decision: "Keep decisions in Markdown."})
+	if err != nil {
+		t.Fatal(err)
+	}
 	git, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Context: "Track café menus.", Decision: "Version the files.", Consequences: "Retain history."})
 	if err != nil {
 		t.Fatal(err)
@@ -59,7 +66,14 @@ func TestFullTextSearch(t *testing.T) {
 }
 
 func TestSearchByTags(t *testing.T) {
-	_, markdown := testutil.RegisterADR(t)
+	t.Chdir(t.TempDir())
+	if err := graph.Init(); err != nil {
+		t.Fatal(err)
+	}
+	markdown, err := add.Add(add.Input{Title: "Use Markdown", Status: "accepted", Consequences: "Readable diffs.", Tags: []string{"docs", "plain text"}})
+	if err != nil {
+		t.Fatal(err)
+	}
 	git, err := add.Add(add.Input{Title: "Use Git", Status: "accepted", Consequences: "Retain history.", Tags: []string{"docs", "vcs"}})
 	if err != nil {
 		t.Fatal(err)
@@ -99,7 +113,10 @@ func TestSearchByTags(t *testing.T) {
 }
 
 func TestFullTextSearchRejectsInvalidBoost(t *testing.T) {
-	testutil.RegisterADR(t)
+	t.Chdir(t.TempDir())
+	if err := graph.Init(); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := search.Search(search.Input{Phrase: "markdown^"}); err == nil {
 		t.Fatal("expected an error for a boost without a multiplier")
 	}
